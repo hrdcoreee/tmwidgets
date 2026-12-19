@@ -11,7 +11,7 @@ import java.util.Locale
 object CalendarSnapshotCollector {
 
     fun collect(config: WidgetConfig, today: LocalDate = LocalDate.now()): CalendarSnapshot {
-        val locale = if (config.calendarRussianHeaders) Locale("ru") else Locale.ENGLISH
+        val locale = if (config.calendarRussianHeaders) Locale.forLanguageTag("ru") else Locale.ENGLISH
         val monthName = today.month.getDisplayName(TextStyle.FULL_STANDALONE, locale)
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
         val firstOfMonth = today.withDayOfMonth(1)

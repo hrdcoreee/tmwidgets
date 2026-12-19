@@ -28,8 +28,12 @@ class MediaDocumentBuilderTest {
         doc.lines.forEach { assertEquals(doc.columns, it.length) }
 
         val noAccess = MediaSnapshot("", "", "", false, 0, 0, false)
-        val noAccessDoc = MediaDocumentBuilder.build(noAccess, WidgetConfig(), 34)
-        assertTrue(noAccessDoc.lines.joinToString("\n") { it.plainText }.contains("нет доступа"))
-        noAccessDoc.lines.forEach { assertEquals(noAccessDoc.columns, it.length) }
+        val noAccessRu = MediaDocumentBuilder.build(noAccess, WidgetConfig(), 34, isRussian = true)
+        assertTrue(noAccessRu.lines.joinToString("\n") { it.plainText }.contains("нет доступа"))
+        noAccessRu.lines.forEach { assertEquals(noAccessRu.columns, it.length) }
+
+        val noAccessEn = MediaDocumentBuilder.build(noAccess, WidgetConfig(), 34, isRussian = false)
+        assertTrue(noAccessEn.lines.joinToString("\n") { it.plainText }.contains("no media access"))
+        noAccessEn.lines.forEach { assertEquals(noAccessEn.columns, it.length) }
     }
 }

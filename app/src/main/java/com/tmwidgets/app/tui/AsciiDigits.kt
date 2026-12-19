@@ -9,6 +9,12 @@ enum class AsciiDigitFont(
     SLIM(id = "slim", displayName = "Контурный ┌┐│", rows = 3),
     CLASSIC(id = "classic", displayName = "Классик #/|", rows = 5);
 
+    fun displayName(isRussian: Boolean): String = if (isRussian) displayName else when (this) {
+        BLOCK -> "Block █▀▄"
+        SLIM -> "Slim ┌┐│"
+        CLASSIC -> "Classic #/|"
+    }
+
     companion object {
         fun fromId(id: String?): AsciiDigitFont =
             entries.firstOrNull { it.id == id } ?: BLOCK

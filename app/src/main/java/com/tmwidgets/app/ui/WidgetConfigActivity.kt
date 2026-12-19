@@ -2,6 +2,7 @@ package com.tmwidgets.app.ui
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
@@ -35,10 +36,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.tmwidgets.app.R
+import com.tmwidgets.app.data.AppLanguageStore
 import com.tmwidgets.app.data.CalendarSnapshotCollector
 import com.tmwidgets.app.data.FortuneRepository
 import com.tmwidgets.app.data.GithubRepository
@@ -62,6 +66,10 @@ import kotlinx.coroutines.launch
 
 class WidgetConfigActivity : ComponentActivity() {
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguageStore.wrapContext(newBase))
+    }
+
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,6 +83,8 @@ class WidgetConfigActivity : ComponentActivity() {
         val widgetType = resolveWidgetType(appWidgetId, intent?.getStringExtra(EXTRA_WIDGET_TYPE))
         val isPlacedWidget = appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID
         val stateWidgetKey = if (isPlacedWidget) appWidgetId else 0
+        val isRussian = AppLanguageStore.isRussian(this)
+        val locale = AppLanguageStore.resolveLocale(this)
 
         val store = WidgetConfigStore(this)
         val todoStore = TodoStore(this)
@@ -113,7 +123,7 @@ class WidgetConfigActivity : ComponentActivity() {
                     mutableStateOf(fortuneRepo.getCurrentSnapshot(stateWidgetKey, config))
                 }
 
-                val clockSnap = remember { SystemMetricsCollector.collectClockSnapshot() }
+                val clockSnap = remember { SystemMetricsCollector.collectClockSnapshot(locale) }
                 val sysSnap = remember { SystemMetricsCollector.collectSystemMetrics(this) }
 
                 DisposableEffect(lifecycleOwner) {
@@ -147,12 +157,12 @@ class WidgetConfigActivity : ComponentActivity() {
                     topBar = {
                         TopAppBar(
                             title = {
-                                val titleSuffix = if (isPlacedWidget) " #$appWidgetId" else " (по умолчанию)"
-                                Text(widgetType.displayName + titleSuffix, style = MaterialTheme.typography.titleMedium)
+                                val titleSuffix = if (isPlacedWidget) " #$appWidgetId" else stringResource(R.string.config_default_suffix)
+                                Text(widgetType.displayName(isRussian) + titleSuffix, style = MaterialTheme.typography.titleMedium)
                             },
                             navigationIcon = {
                                 IconButton(onClick = { finish() }) {
-                                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Назад")
+                                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.btn_back))
                                 }
                             },
                             colors = TopAppBarDefaults.topAppBarColors(
@@ -170,13 +180,13 @@ class WidgetConfigActivity : ComponentActivity() {
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 OutlinedButton(onClick = { finish() }, modifier = Modifier.weight(1f)) {
-                                    Text("Отмена")
+                                    Text(stringResource(R.string.btn_cancel))
                                 }
                                 Button(
                                     onClick = { saveAndFinish(store, appWidgetId, widgetType, config) },
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("Сохранить")
+                                    Text(stringResource(R.string.btn_save))
                                 }
                             }
                         }

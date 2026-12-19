@@ -130,7 +130,7 @@ object SystemMonitorDocumentBuilder {
             box.centeredRow("no metrics enabled", TerminalColorRole.MUTED)
         }
 
-        val footer = config.customFooter.trim().ifBlank { "tap ↻" }
+        val footer = config.customFooter.trim().ifBlank { "tap: sync" }
         box.bottomBorder(footer = footer)
         return box.build()
     }
@@ -277,7 +277,7 @@ object SystemMonitorDocumentBuilder {
         val labelText = "$label "
         val pctText = " %3d%%".format(pct)
         val showDetail = innerWidth >= 32 && detail.isNotBlank()
-        val detailText = if (showDetail) " $detail" else ""
+        val detailText = if (showDetail) " ${detail.padStart(8)}" else ""
         val reserved = labelText.length + 2 + pctText.length + detailText.length
         val barInnerWidth = (innerWidth - reserved).coerceAtLeast(5)
 

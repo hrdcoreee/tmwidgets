@@ -39,16 +39,14 @@ object PomodoroDocumentBuilder {
             else -> TerminalColorRole.ACCENT
         }
 
-        box.blankRow()
         for (line in asciiRows) {
             box.centeredRow(line, digitRole, bold = true)
         }
-        box.blankRow()
 
         val statusLabel = when (snapshot.runState) {
-            PomodoroRunState.RUNNING -> "▶ RUN  "
-            PomodoroRunState.PAUSED -> "⏸ PAUSE"
-            PomodoroRunState.IDLE -> "■ IDLE "
+            PomodoroRunState.RUNNING -> "> RUN  "
+            PomodoroRunState.PAUSED -> "|| PAUSE"
+            PomodoroRunState.IDLE -> "[] IDLE"
         }
         val statusRole = when (snapshot.runState) {
             PomodoroRunState.RUNNING -> TerminalColorRole.PROMPT

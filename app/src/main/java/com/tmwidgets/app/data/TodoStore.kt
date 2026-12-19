@@ -9,16 +9,26 @@ import org.json.JSONObject
 
 class TodoStore(context: Context) {
 
+    private val appContext = context.applicationContext
     private val prefs: SharedPreferences =
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun getTasks(): List<TodoItem> {
         if (!prefs.contains(KEY_TASKS)) {
-            val seed = listOf(
-                TodoItem(id = 1L, text = "git pull origin main", done = true),
-                TodoItem(id = 2L, text = "Настроить тему терминала", done = false),
-                TodoItem(id = 3L, text = "Добавить свою задачу (+)", done = false)
-            )
+            val isRu = AppLanguageStore.isRussian(appContext)
+            val seed = if (isRu) {
+                listOf(
+                    TodoItem(id = 1L, text = "git pull origin main", done = true),
+                    TodoItem(id = 2L, text = "Настроить тему терминала", done = false),
+                    TodoItem(id = 3L, text = "Добавить свою задачу (+)", done = false)
+                )
+            } else {
+                listOf(
+                    TodoItem(id = 1L, text = "git pull origin main", done = true),
+                    TodoItem(id = 2L, text = "Pick a terminal theme", done = false),
+                    TodoItem(id = 3L, text = "Add your first task (+)", done = false)
+                )
+            }
             saveTasks(seed)
             return seed
         }

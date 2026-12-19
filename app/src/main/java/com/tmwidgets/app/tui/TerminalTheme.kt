@@ -273,6 +273,9 @@ enum class TerminalTheme(
         highlight = 0xFFA5F3FF.toInt()
     );
 
+    fun displayName(isRussian: Boolean): String =
+        if (this == CUSTOM && !isRussian) "Custom" else displayName
+
     fun colorFor(role: TerminalColorRole): Int = when (role) {
         TerminalColorRole.PRIMARY -> primary
         TerminalColorRole.ACCENT -> accent

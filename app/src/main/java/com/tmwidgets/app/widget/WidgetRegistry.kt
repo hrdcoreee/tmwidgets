@@ -15,16 +15,16 @@ data class WidgetSpec(
 object WidgetRegistry {
 
     val all: List<WidgetSpec> = listOf(
-        WidgetSpec(WidgetType.CLOCK, ClockWidgetProvider::class.java, 300, 150, 28, 42),
-        WidgetSpec(WidgetType.SYSTEM_MONITOR, SystemMonitorWidgetProvider::class.java, 320, 220, 32, 46),
-        WidgetSpec(WidgetType.CALENDAR, CalendarWidgetProvider::class.java, 300, 220, 32, 38),
-        WidgetSpec(WidgetType.WEATHER, WeatherWidgetProvider::class.java, 320, 190, 34, 44),
-        WidgetSpec(WidgetType.TODO, TodoWidgetProvider::class.java, 320, 230, 30, 44),
-        WidgetSpec(WidgetType.POMODORO, PomodoroWidgetProvider::class.java, 300, 180, 28, 40),
-        WidgetSpec(WidgetType.MEDIA, MediaWidgetProvider::class.java, 320, 180, 30, 44),
-        WidgetSpec(WidgetType.FORTUNE, FortuneWidgetProvider::class.java, 320, 220, 32, 44),
-        WidgetSpec(WidgetType.PING, PingWidgetProvider::class.java, 300, 190, 30, 42),
-        WidgetSpec(WidgetType.GITHUB, GithubWidgetProvider::class.java, 320, 190, 30, 38)
+        WidgetSpec(WidgetType.CLOCK, ClockWidgetProvider::class.java, 280, 130, 26, 56),
+        WidgetSpec(WidgetType.SYSTEM_MONITOR, SystemMonitorWidgetProvider::class.java, 300, 190, 28, 58),
+        WidgetSpec(WidgetType.CALENDAR, CalendarWidgetProvider::class.java, 280, 200, 30, 48),
+        WidgetSpec(WidgetType.WEATHER, WeatherWidgetProvider::class.java, 300, 170, 30, 56),
+        WidgetSpec(WidgetType.TODO, TodoWidgetProvider::class.java, 300, 200, 26, 58),
+        WidgetSpec(WidgetType.POMODORO, PomodoroWidgetProvider::class.java, 280, 160, 26, 52),
+        WidgetSpec(WidgetType.MEDIA, MediaWidgetProvider::class.java, 300, 160, 26, 56),
+        WidgetSpec(WidgetType.FORTUNE, FortuneWidgetProvider::class.java, 300, 200, 28, 56),
+        WidgetSpec(WidgetType.PING, PingWidgetProvider::class.java, 280, 170, 26, 56),
+        WidgetSpec(WidgetType.GITHUB, GithubWidgetProvider::class.java, 300, 170, 28, 54)
     )
 
     private val byType = all.associateBy { it.type }

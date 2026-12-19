@@ -1,5 +1,6 @@
 package com.tmwidgets.app.ui
 
+import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -57,10 +58,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.tmwidgets.app.R
+import com.tmwidgets.app.data.AppLanguage
+import com.tmwidgets.app.data.AppLanguageStore
 import com.tmwidgets.app.data.CalendarSnapshotCollector
 import com.tmwidgets.app.data.FortuneRepository
 import com.tmwidgets.app.data.GithubRepository
@@ -97,6 +103,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguageStore.wrapContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -107,10 +117,10 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private enum class MainTab(val label: String) {
-    CATALOG("Виджеты"),
-    ACTIVE("Активные"),
-    STYLE("Стиль")
+private enum class MainTab(val labelRes: Int) {
+    CATALOG(R.string.tab_catalog),
+    ACTIVE(R.string.tab_active),
+    STYLE(R.string.tab_style)
 }
 
 private data class ActiveWidgetItem(
@@ -124,6 +134,7 @@ private data class ActiveWidgetItem(
 private fun MainScreen() {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val isRussian = AppLanguageStore.isRussian(context)
     val store = remember { WidgetConfigStore(context) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -164,21 +175,14 @@ private fun MainScreen() {
         val manager = AppWidgetManager.getInstance(context)
         val spec = WidgetRegistry.specFor(type)
         val provider = ComponentName(context, spec.providerClass)
-        if (manager.isRequestPinAppWidgetSupported) {
+        val message = if (manager.isRequestPinAppWidgetSupported) {
             val requested = manager.requestPinAppWidget(provider, null, null)
-            scope.launch {
-                snackbarHostState.showSnackbar(
-                    if (requested) "Подтвердите добавление «${type.displayName}» на рабочем столе"
-                    else "Не удалось запросить добавление виджета"
-                )
-            }
+            if (requested) context.getString(R.string.pin_requested, type.displayName(isRussian))
+            else context.getString(R.string.pin_failed)
         } else {
-            scope.launch {
-                snackbarHostState.showSnackbar(
-                    "Удерживайте палец на рабочем столе → Виджеты → TMWidgets"
-                )
-            }
+            context.getString(R.string.pin_unsupported)
         }
+        scope.launch { snackbarHostState.showSnackbar(message) }
     }
 
     fun openConfig(type: WidgetType, appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID) {
@@ -216,6 +220,7 @@ private fun MainScreen() {
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 MainTab.entries.forEach { tab ->
+                    val label = stringResource(tab.labelRes)
                     val icon = when (tab) {
                         MainTab.CATALOG -> Icons.Outlined.Widgets
                         MainTab.ACTIVE -> Icons.Outlined.DashboardCustomize
@@ -224,8 +229,8 @@ private fun MainScreen() {
                     NavigationBarItem(
                         selected = selectedTab == tab,
                         onClick = { selectedTab = tab },
-                        icon = { Icon(icon, contentDescription = tab.label) },
-                        label = { Text(tab.label, style = MaterialTheme.typography.labelMedium) }
+                        icon = { Icon(icon, contentDescription = label) },
+                        label = { Text(label, style = MaterialTheme.typography.labelMedium) }
                     )
                 }
             }
@@ -235,6 +240,7 @@ private fun MainScreen() {
         when (selectedTab) {
             MainTab.CATALOG -> CatalogTabContent(
                 modifier = Modifier.padding(innerPadding),
+                isRussian = isRussian,
                 selectedCategory = selectedCategory,
                 onSelectCategory = { selectedCategory = it },
                 defaultsMap = defaultsMap,
@@ -251,6 +257,7 @@ private fun MainScreen() {
 
             MainTab.ACTIVE -> ActiveWidgetsTabContent(
                 modifier = Modifier.padding(innerPadding),
+                isRussian = isRussian,
                 items = activeWidgets,
                 previewData = previewData,
                 onEditWidget = { openConfig(it.type, it.appWidgetId) },
@@ -263,6 +270,13 @@ private fun MainScreen() {
                 activeCount = activeWidgets.size,
                 refreshKey = refreshTick,
                 previewData = previewData,
+                onSelectLanguage = { lang ->
+                    if (lang != AppLanguageStore.getLanguage(context)) {
+                        AppLanguageStore.setLanguage(context, lang)
+                        WidgetRendererHelper.updateAllWidgets(context)
+                        (context as? Activity)?.recreate()
+                    }
+                },
                 onApplyAll = { theme, border, opacity, fontScale, termFont, crt, scan, glow, customPal ->
                     val pairs = WidgetRendererHelper.getAllActiveWidgetPairs(context)
                     store.applyStyleToAll(
@@ -274,12 +288,12 @@ private fun MainScreen() {
                     defaultsMap = loadDefaults(store)
                     activeWidgets = loadActiveWidgets(context, store)
                     WidgetRendererHelper.updateAllWidgets(context)
-                    scope.launch {
-                        snackbarHostState.showSnackbar(
-                            if (pairs.isEmpty()) "Глобальный стиль сохранён"
-                            else "Применено ко всем виджетам (${pairs.size})"
-                        )
+                    val msg = if (pairs.isEmpty()) {
+                        context.getString(R.string.style_saved_default)
+                    } else {
+                        context.getString(R.string.style_applied_count, pairs.size)
                     }
+                    scope.launch { snackbarHostState.showSnackbar(msg) }
                 }
             )
         }
@@ -289,6 +303,7 @@ private fun MainScreen() {
 @Composable
 private fun CatalogTabContent(
     modifier: Modifier,
+    isRussian: Boolean,
     selectedCategory: WidgetCategory,
     onSelectCategory: (WidgetCategory) -> Unit,
     defaultsMap: Map<WidgetType, WidgetConfig>,
@@ -315,7 +330,7 @@ private fun CatalogTabContent(
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Категории (${WidgetType.entries.size} виджетов)",
+                    text = stringResource(R.string.categories_title, WidgetType.entries.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -327,7 +342,7 @@ private fun CatalogTabContent(
                         FilterChip(
                             selected = cat == selectedCategory,
                             onClick = { onSelectCategory(cat) },
-                            label = { Text(cat.label, style = MaterialTheme.typography.labelMedium) }
+                            label = { Text(cat.label(isRussian), style = MaterialTheme.typography.labelMedium) }
                         )
                     }
                 }
@@ -364,6 +379,7 @@ private fun CatalogTabContent(
             )
             CatalogWidgetCard(
                 type = type,
+                isRussian = isRussian,
                 config = effectiveConfig,
                 previewData = previewData,
                 onCustomize = { onCustomize(type) },
@@ -376,6 +392,7 @@ private fun CatalogTabContent(
 @Composable
 private fun CatalogWidgetCard(
     type: WidgetType,
+    isRussian: Boolean,
     config: WidgetConfig,
     previewData: WidgetPreviewData,
     onCustomize: () -> Unit,
@@ -398,10 +415,10 @@ private fun CatalogWidgetCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = type.displayName, style = MaterialTheme.typography.titleMedium)
+                Text(text = type.displayName(isRussian), style = MaterialTheme.typography.titleMedium)
                 if (type.hasControlsBar) {
                     Text(
-                        text = "[интерактивный]",
+                        text = stringResource(R.string.badge_interactive),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -409,7 +426,7 @@ private fun CatalogWidgetCard(
             }
             Spacer(Modifier.height(4.dp))
             Text(
-                text = type.subtitle,
+                text = type.subtitle(isRussian),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -427,11 +444,11 @@ private fun CatalogWidgetCard(
             ) {
                 OutlinedButton(onClick = onCustomize, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Outlined.Settings, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
-                    Text("Настроить")
+                    Text(stringResource(R.string.btn_customize), maxLines = 1, softWrap = false)
                 }
                 Button(onClick = onAddToHome, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Outlined.AddBox, contentDescription = null, modifier = Modifier.padding(end = 6.dp))
-                    Text("На экран")
+                    Text(stringResource(R.string.btn_add_home), maxLines = 1, softWrap = false)
                 }
             }
         }
@@ -441,6 +458,7 @@ private fun CatalogWidgetCard(
 @Composable
 private fun ActiveWidgetsTabContent(
     modifier: Modifier,
+    isRussian: Boolean,
     items: List<ActiveWidgetItem>,
     previewData: WidgetPreviewData,
     onEditWidget: (ActiveWidgetItem) -> Unit,
@@ -455,12 +473,12 @@ private fun ActiveWidgetsTabContent(
             Text("$ ls widgets/", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "(пусто) — на рабочем столе пока нет виджетов",
+                text = stringResource(R.string.active_empty_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(16.dp))
-            Button(onClick = onGoToCatalog) { Text("Перейти в каталог") }
+            Button(onClick = onGoToCatalog) { Text(stringResource(R.string.btn_go_catalog)) }
         }
         return
     }
@@ -482,8 +500,20 @@ private fun ActiveWidgetsTabContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("${item.type.displayName} #${item.appWidgetId}", style = MaterialTheme.typography.titleMedium)
-                        Text(item.config.theme.displayName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        Text(
+                            text = "${item.type.displayName(isRussian)} #${item.appWidgetId}",
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f).padding(end = 8.dp)
+                        )
+                        Text(
+                            text = item.config.theme.displayName(isRussian),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            softWrap = false
+                        )
                     }
                     Spacer(Modifier.height(10.dp))
                     WidgetPreviewCard(widgetType = item.type, config = item.config, data = previewData, height = 160.dp)
@@ -494,11 +524,20 @@ private fun ActiveWidgetsTabContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "${item.config.terminalFont.displayName} · ${item.config.borderStyle.displayName}",
+                            text = "${item.config.terminalFont.displayName(isRussian)} · ${item.config.borderStyle.displayName(isRussian)}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f).padding(end = 10.dp)
                         )
-                        OutlinedButton(onClick = { onEditWidget(item) }) { Text("Изменить") }
+                        OutlinedButton(onClick = { onEditWidget(item) }) {
+                            Text(
+                                text = stringResource(R.string.btn_edit),
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
                     }
                 }
             }
@@ -513,11 +552,15 @@ private fun GlobalStyleTabContent(
     activeCount: Int,
     refreshKey: Int,
     previewData: WidgetPreviewData,
+    onSelectLanguage: (AppLanguage) -> Unit,
     onApplyAll: (
         TerminalTheme, BorderStyle, Float, FontScalePreset,
         TerminalFont, Boolean, Boolean, Boolean, CustomPaletteColors
     ) -> Unit
 ) {
+    val context = LocalContext.current
+    val currentLang = remember(refreshKey) { AppLanguageStore.getLanguage(context) }
+
     var theme by remember(refreshKey) { mutableStateOf(initialConfig.theme) }
     var border by remember(refreshKey) { mutableStateOf(initialConfig.borderStyle) }
     var opacity by remember(refreshKey) { mutableStateOf(initialConfig.backgroundOpacity) }
@@ -550,11 +593,29 @@ private fun GlobalStyleTabContent(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
+            SectionCard(title = stringResource(R.string.section_language)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        AppLanguage.SYSTEM to R.string.lang_system,
+                        AppLanguage.EN to R.string.lang_en,
+                        AppLanguage.RU to R.string.lang_ru
+                    ).forEach { (lang, labelRes) ->
+                        FilterChip(
+                            selected = currentLang == lang,
+                            onClick = { onSelectLanguage(lang) },
+                            modifier = Modifier.weight(1f),
+                            label = { Text(stringResource(labelRes), style = MaterialTheme.typography.labelMedium) }
+                        )
+                    }
+                }
+            }
+        }
+        item {
             ClockPreviewCard(snapshot = previewData.clock, config = sampleConfig, height = 166.dp)
         }
         item {
-            SectionCard(title = "[ ЕДИНЫЙ СТИЛЬ ]") {
-                Text("Цветовая тема (12 тем)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            SectionCard(title = stringResource(R.string.section_global_style)) {
+                Text(stringResource(R.string.label_theme), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 ThemeSelectorRow(selected = theme, onSelect = { theme = it })
                 if (theme == TerminalTheme.CUSTOM) {
@@ -563,12 +624,12 @@ private fun GlobalStyleTabContent(
                 }
 
                 Spacer(Modifier.height(10.dp))
-                Text("Терминальный шрифт", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.label_terminal_font), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 TerminalFontRow(selected = terminalFont, onSelect = { terminalFont = it })
 
                 Spacer(Modifier.height(10.dp))
-                Text("Стиль рамки", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.label_border_style), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 BorderStyleRow(selected = border, onSelect = { border = it })
 
@@ -576,7 +637,7 @@ private fun GlobalStyleTabContent(
                 OpacitySliderSection(opacity = opacity, onOpacityChange = { opacity = it })
 
                 Spacer(Modifier.height(6.dp))
-                Text("Размер текста", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.label_font_scale), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 FontScaleRow(selected = fontScale, onSelect = { fontScale = it })
 
@@ -598,8 +659,10 @@ private fun GlobalStyleTabContent(
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                val suffix = if (activeCount > 0) " ($activeCount)" else ""
-                Text("Применить ко всем виджетам$suffix")
+                Text(
+                    if (activeCount > 0) stringResource(R.string.btn_apply_all_count, activeCount)
+                    else stringResource(R.string.btn_apply_all)
+                )
             }
         }
     }
@@ -617,6 +680,7 @@ private fun collectPreviewData(
     context: Context,
     defaults: Map<WidgetType, WidgetConfig>
 ): WidgetPreviewData {
+    val locale = AppLanguageStore.resolveLocale(context)
     val calCfg = defaults[WidgetType.CALENDAR] ?: WidgetConfig()
     val weatherCfg = defaults[WidgetType.WEATHER] ?: WidgetConfig()
     val pomoCfg = defaults[WidgetType.POMODORO] ?: WidgetConfig()
@@ -625,7 +689,7 @@ private fun collectPreviewData(
     val ghCfg = defaults[WidgetType.GITHUB] ?: WidgetConfig()
 
     return WidgetPreviewData(
-        clock = SystemMetricsCollector.collectClockSnapshot(),
+        clock = SystemMetricsCollector.collectClockSnapshot(locale),
         system = SystemMetricsCollector.collectSystemMetrics(context),
         calendar = CalendarSnapshotCollector.collect(calCfg),
         weather = WeatherRepository(context).getCachedOrPlaceholder(weatherCfg.weatherCity, weatherCfg.weatherUseFahrenheit),

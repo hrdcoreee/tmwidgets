@@ -46,7 +46,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tmwidgets.app.R
+import com.tmwidgets.app.data.AppLanguageStore
 import com.tmwidgets.app.model.AsciiMascot
 import com.tmwidgets.app.model.FontScalePreset
 import com.tmwidgets.app.model.SystemLayoutMode
@@ -92,6 +96,7 @@ fun ThemeSelectorRow(
     onSelect: (TerminalTheme) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isRu = AppLanguageStore.isRussian(LocalContext.current)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -102,7 +107,7 @@ fun ThemeSelectorRow(
             FilterChip(
                 selected = theme == selected,
                 onClick = { onSelect(theme) },
-                label = { Text(text = theme.displayName, style = MaterialTheme.typography.labelMedium) },
+                label = { Text(text = theme.displayName(isRu), style = MaterialTheme.typography.labelMedium) },
                 leadingIcon = {
                     Box(
                         modifier = Modifier
@@ -127,16 +132,16 @@ fun CustomPaletteEditor(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SwatchPickerRow("Фон окна", customColorSwatchesBg, palette.background) {
+        SwatchPickerRow(stringResource(R.string.label_custom_bg), customColorSwatchesBg, palette.background) {
             onChange(palette.copy(background = it))
         }
-        SwatchPickerRow("Основной текст", customColorSwatchesFg, palette.primary) {
+        SwatchPickerRow(stringResource(R.string.label_custom_primary), customColorSwatchesFg, palette.primary) {
             onChange(palette.copy(primary = it))
         }
-        SwatchPickerRow("Акцент", customColorSwatchesFg, palette.accent) {
+        SwatchPickerRow(stringResource(R.string.label_custom_accent), customColorSwatchesFg, palette.accent) {
             onChange(palette.copy(accent = it))
         }
-        SwatchPickerRow("Рамка", customColorSwatchesFg, palette.border) {
+        SwatchPickerRow(stringResource(R.string.label_custom_border), customColorSwatchesFg, palette.border) {
             onChange(palette.copy(border = it))
         }
     }
@@ -183,6 +188,7 @@ fun TerminalFontRow(
     onSelect: (TerminalFont) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isRu = AppLanguageStore.isRussian(LocalContext.current)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -193,7 +199,7 @@ fun TerminalFontRow(
             FilterChip(
                 selected = font == selected,
                 onClick = { onSelect(font) },
-                label = { Text(font.displayName, style = MaterialTheme.typography.labelMedium) }
+                label = { Text(font.displayName(isRu), style = MaterialTheme.typography.labelMedium) }
             )
         }
     }
@@ -205,6 +211,7 @@ fun BorderStyleRow(
     onSelect: (BorderStyle) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isRu = AppLanguageStore.isRussian(LocalContext.current)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -215,7 +222,7 @@ fun BorderStyleRow(
             FilterChip(
                 selected = style == selected,
                 onClick = { onSelect(style) },
-                label = { Text(style.displayName, style = MaterialTheme.typography.labelMedium) }
+                label = { Text(style.displayName(isRu), style = MaterialTheme.typography.labelMedium) }
             )
         }
     }
@@ -227,6 +234,7 @@ fun FontScaleRow(
     onSelect: (FontScalePreset) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isRu = AppLanguageStore.isRussian(LocalContext.current)
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -236,7 +244,7 @@ fun FontScaleRow(
                 selected = preset == selected,
                 onClick = { onSelect(preset) },
                 modifier = Modifier.weight(1f),
-                label = { Text(preset.displayName, style = MaterialTheme.typography.labelMedium) }
+                label = { Text(preset.displayName(isRu), style = MaterialTheme.typography.labelMedium) }
             )
         }
     }
@@ -261,7 +269,7 @@ fun OpacitySliderSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Прозрачность фона", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.label_opacity), style = MaterialTheme.typography.bodyMedium)
             Text(
                 text = "${(sliderState.value * 100f).roundToInt()}%",
                 style = MaterialTheme.typography.labelLarge,
@@ -292,10 +300,10 @@ fun CrtControlsSection(
     onToggleScanlines: (Boolean) -> Unit,
     onToggleGlow: (Boolean) -> Unit
 ) {
-    ToggleRow("Режим CRT (ретро-экран)", crtEnabled, onToggleEnabled)
+    ToggleRow(stringResource(R.string.toggle_crt), crtEnabled, onToggleEnabled)
     if (crtEnabled) {
-        ToggleRow("  Сканлайны", crtScanlines, onToggleScanlines)
-        ToggleRow("  Свечение фосфора", crtGlow, onToggleGlow)
+        ToggleRow(stringResource(R.string.toggle_crt_scanlines), crtScanlines, onToggleScanlines)
+        ToggleRow(stringResource(R.string.toggle_crt_glow), crtGlow, onToggleGlow)
     }
 }
 
@@ -316,12 +324,13 @@ fun WidgetConfigControls(
     onNextFortuneQuote: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val isRu = AppLanguageStore.isRussian(LocalContext.current)
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        SectionCard(title = "[ ВНЕШНИЙ ВИД ]") {
-            FieldLabel("Цветовая тема (12 тем)")
+        SectionCard(title = stringResource(R.string.section_appearance)) {
+            FieldLabel(stringResource(R.string.label_theme))
             ThemeSelectorRow(
                 selected = config.theme,
                 onSelect = { onChange(config.copy(theme = it)) }
@@ -336,14 +345,14 @@ fun WidgetConfigControls(
             }
 
             Spacer(Modifier.height(10.dp))
-            FieldLabel("Терминальный шрифт")
+            FieldLabel(stringResource(R.string.label_terminal_font))
             TerminalFontRow(
                 selected = config.terminalFont,
                 onSelect = { onChange(config.copy(terminalFont = it)) }
             )
 
             Spacer(Modifier.height(10.dp))
-            FieldLabel("Стиль рамки")
+            FieldLabel(stringResource(R.string.label_border_style))
             BorderStyleRow(
                 selected = config.borderStyle,
                 onSelect = { onChange(config.copy(borderStyle = it)) }
@@ -356,7 +365,7 @@ fun WidgetConfigControls(
             )
 
             Spacer(Modifier.height(4.dp))
-            FieldLabel("Размер текста")
+            FieldLabel(stringResource(R.string.label_font_scale))
             FontScaleRow(
                 selected = config.fontScale,
                 onSelect = { onChange(config.copy(fontScale = it)) }
@@ -372,7 +381,7 @@ fun WidgetConfigControls(
                 onToggleGlow = { onChange(config.copy(crtGlow = it)) }
             )
 
-            ToggleRow("Заголовок рамки", config.showHeader) {
+            ToggleRow(stringResource(R.string.toggle_show_header), config.showHeader) {
                 onChange(config.copy(showHeader = it))
             }
 
@@ -380,7 +389,7 @@ fun WidgetConfigControls(
             OutlinedTextField(
                 value = config.customUserHost,
                 onValueChange = { onChange(config.copy(customUserHost = it.take(24))) },
-                label = { Text("Свой user@host / заголовок") },
+                label = { Text(stringResource(R.string.label_custom_userhost)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -388,7 +397,7 @@ fun WidgetConfigControls(
             OutlinedTextField(
                 value = config.customFooter,
                 onValueChange = { onChange(config.copy(customFooter = it.take(24))) },
-                label = { Text("Своя подпись внизу рамки") },
+                label = { Text(stringResource(R.string.label_custom_footer)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -409,7 +418,7 @@ fun WidgetConfigControls(
             WidgetType.GITHUB -> GithubSpecificSection(config, onChange, onRefreshNetworkNow, isNetworkBusy)
         }
 
-        SectionCard(title = "[ ДЕЙСТВИЕ ПО НАЖАТИЮ ]") {
+        SectionCard(title = stringResource(R.string.section_tap_action)) {
             val actions = if (widgetType == WidgetType.CLOCK) {
                 TapAction.entries
             } else {
@@ -425,7 +434,7 @@ fun WidgetConfigControls(
                     FilterChip(
                         selected = config.tapAction == action,
                         onClick = { onChange(config.copy(tapAction = action)) },
-                        label = { Text(action.displayName, style = MaterialTheme.typography.labelMedium) }
+                        label = { Text(action.displayName(isRu), style = MaterialTheme.typography.labelMedium) }
                     )
                 }
             }
@@ -435,73 +444,74 @@ fun WidgetConfigControls(
 
 @Composable
 private fun ClockSpecificSection(config: WidgetConfig, onChange: (WidgetConfig) -> Unit) {
-    SectionCard(title = "[ ЧАСЫ И ДАТА ]") {
-        FieldLabel("ASCII-шрифт цифр")
+    SectionCard(title = stringResource(R.string.section_clock)) {
+        FieldLabel(stringResource(R.string.label_digit_font))
         DigitFontRow(config.digitFont) { onChange(config.copy(digitFont = it)) }
         Spacer(Modifier.height(6.dp))
-        ToggleRow("24-часовой формат", config.use24Hour) { onChange(config.copy(use24Hour = it)) }
-        ToggleRow("Прогресс дня (ASCII-бар)", config.showDayProgress) { onChange(config.copy(showDayProgress = it)) }
+        ToggleRow(stringResource(R.string.toggle_24h), config.use24Hour) { onChange(config.copy(use24Hour = it)) }
+        ToggleRow(stringResource(R.string.toggle_day_progress), config.showDayProgress) { onChange(config.copy(showDayProgress = it)) }
         if (config.showDayProgress) {
-            FieldLabel("Стиль шкалы")
+            FieldLabel(stringResource(R.string.label_bar_style))
             BarStyleRow(config.barStyle) { onChange(config.copy(barStyle = it)) }
         }
-        ToggleRow("Дата и аптайм", config.showDateAndUptime) { onChange(config.copy(showDateAndUptime = it)) }
-        ToggleRow("Командная строка user@host", config.showPromptLine) { onChange(config.copy(showPromptLine = it)) }
+        ToggleRow(stringResource(R.string.toggle_date_uptime), config.showDateAndUptime) { onChange(config.copy(showDateAndUptime = it)) }
+        ToggleRow(stringResource(R.string.toggle_prompt_line), config.showPromptLine) { onChange(config.copy(showPromptLine = it)) }
     }
 }
 
 @Composable
 private fun SystemMonitorSpecificSection(config: WidgetConfig, onChange: (WidgetConfig) -> Unit) {
-    SectionCard(title = "[ СИСТЕМНЫЙ МОНИТОР ]") {
-        FieldLabel("Режим отображения")
+    val isRu = AppLanguageStore.isRussian(LocalContext.current)
+    SectionCard(title = stringResource(R.string.section_sysmon)) {
+        FieldLabel(stringResource(R.string.label_layout_mode))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SystemLayoutMode.entries.forEach { mode ->
                 FilterChip(
                     selected = config.systemLayout == mode,
                     onClick = { onChange(config.copy(systemLayout = mode)) },
                     modifier = Modifier.weight(1f),
-                    label = { Text(mode.displayName, style = MaterialTheme.typography.labelMedium) }
+                    label = { Text(mode.displayName(isRu), style = MaterialTheme.typography.labelMedium) }
                 )
             }
         }
         if (config.systemLayout == SystemLayoutMode.HTOP) {
             Spacer(Modifier.height(8.dp))
-            FieldLabel("Стиль шкал")
+            FieldLabel(stringResource(R.string.label_bar_style))
             BarStyleRow(config.barStyle) { onChange(config.copy(barStyle = it)) }
         } else {
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = config.customNeofetchArt,
                 onValueChange = { onChange(config.copy(customNeofetchArt = it)) },
-                label = { Text("Свой ASCII-арт для neofetch (до 7 строк)") },
+                label = { Text(stringResource(R.string.label_custom_neofetch)) },
                 minLines = 3,
                 maxLines = 7,
                 modifier = Modifier.fillMaxWidth()
             )
         }
         Spacer(Modifier.height(6.dp))
-        ToggleRow("Батарея", config.showBattery) { onChange(config.copy(showBattery = it)) }
-        ToggleRow("Оперативная память (RAM)", config.showRam) { onChange(config.copy(showRam = it)) }
-        ToggleRow("Хранилище (DSK)", config.showStorage) { onChange(config.copy(showStorage = it)) }
-        ToggleRow("Сеть (Wi-Fi / CELL)", config.showNetwork) { onChange(config.copy(showNetwork = it)) }
-        ToggleRow("Аптайм системы", config.showUptime) { onChange(config.copy(showUptime = it)) }
+        ToggleRow(stringResource(R.string.toggle_battery), config.showBattery) { onChange(config.copy(showBattery = it)) }
+        ToggleRow(stringResource(R.string.toggle_ram), config.showRam) { onChange(config.copy(showRam = it)) }
+        ToggleRow(stringResource(R.string.toggle_storage), config.showStorage) { onChange(config.copy(showStorage = it)) }
+        ToggleRow(stringResource(R.string.toggle_network), config.showNetwork) { onChange(config.copy(showNetwork = it)) }
+        ToggleRow(stringResource(R.string.toggle_uptime), config.showUptime) { onChange(config.copy(showUptime = it)) }
     }
 }
 
 @Composable
 private fun CalendarSpecificSection(config: WidgetConfig, onChange: (WidgetConfig) -> Unit) {
-    SectionCard(title = "[ КАЛЕНДАРЬ ]") {
-        ToggleRow("Неделя с понедельника", config.calendarMondayStart) {
+    SectionCard(title = stringResource(R.string.section_calendar)) {
+        ToggleRow(stringResource(R.string.toggle_cal_monday), config.calendarMondayStart) {
             onChange(config.copy(calendarMondayStart = it))
         }
-        ToggleRow("Названия на русском", config.calendarRussianHeaders) {
+        ToggleRow(stringResource(R.string.toggle_cal_ru_headers), config.calendarRussianHeaders) {
             onChange(config.copy(calendarRussianHeaders = it))
         }
         Spacer(Modifier.height(6.dp))
         OutlinedTextField(
             value = config.countdownLabel,
             onValueChange = { onChange(config.copy(countdownLabel = it.take(24))) },
-            label = { Text("Событие (обратный отсчёт)") },
+            label = { Text(stringResource(R.string.label_countdown_event)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -509,7 +519,7 @@ private fun CalendarSpecificSection(config: WidgetConfig, onChange: (WidgetConfi
         OutlinedTextField(
             value = config.countdownDateIso,
             onValueChange = { onChange(config.copy(countdownDateIso = it.take(10))) },
-            label = { Text("Дата события (ГГГГ-ММ-ДД)") },
+            label = { Text(stringResource(R.string.label_countdown_date)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -523,21 +533,21 @@ private fun WeatherSpecificSection(
     onRefreshNow: () -> Unit,
     isBusy: Boolean
 ) {
-    SectionCard(title = "[ ПОГОДА WTTR.IN ]") {
+    SectionCard(title = stringResource(R.string.section_weather)) {
         OutlinedTextField(
             value = config.weatherCity,
             onValueChange = { onChange(config.copy(weatherCity = it.take(36))) },
-            label = { Text("Город (например, Moscow, Kazan)") },
+            label = { Text(stringResource(R.string.label_weather_city)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(6.dp))
-        ToggleRow("Градусы Фаренгейта (°F)", config.weatherUseFahrenheit) {
+        ToggleRow(stringResource(R.string.toggle_weather_f), config.weatherUseFahrenheit) {
             onChange(config.copy(weatherUseFahrenheit = it))
         }
         Spacer(Modifier.height(8.dp))
         Button(onClick = onRefreshNow, enabled = !isBusy, modifier = Modifier.fillMaxWidth()) {
-            Text(if (isBusy) "Загрузка..." else "Обновить погоду сейчас")
+            Text(stringResource(if (isBusy) R.string.state_loading else R.string.btn_weather_refresh))
         }
     }
 }
@@ -553,11 +563,11 @@ private fun TodoSpecificSection(
     onClearCompleted: () -> Unit
 ) {
     var draft by remember { mutableStateOf("") }
-    SectionCard(title = "[ СПИСОК TODO.TXT ]") {
-        ToggleRow("Показывать выполненные", config.todoShowCompleted) {
+    SectionCard(title = stringResource(R.string.section_todo)) {
+        ToggleRow(stringResource(R.string.toggle_todo_completed), config.todoShowCompleted) {
             onChange(config.copy(todoShowCompleted = it))
         }
-        FieldLabel("Макс. строк на виджете: ${config.todoMaxItems}")
+        FieldLabel(stringResource(R.string.label_todo_max_rows, config.todoMaxItems))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(4, 6, 8).forEach { count ->
                 FilterChip(
@@ -573,7 +583,7 @@ private fun TodoSpecificSection(
             OutlinedTextField(
                 value = draft,
                 onValueChange = { draft = it },
-                label = { Text("Добавить задачу") },
+                label = { Text(stringResource(R.string.todo_new_task)) },
                 singleLine = true,
                 modifier = Modifier.weight(1f)
             )
@@ -584,7 +594,7 @@ private fun TodoSpecificSection(
                     draft = ""
                 }
             }) {
-                Icon(Icons.Outlined.Add, contentDescription = "Добавить", tint = MaterialTheme.colorScheme.primary)
+                Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.btn_add), tint = MaterialTheme.colorScheme.primary)
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -601,13 +611,13 @@ private fun TodoSpecificSection(
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = { onDeleteTodo(item.id) }) {
-                    Icon(Icons.Outlined.Delete, contentDescription = "Удалить", tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.btn_delete), tint = MaterialTheme.colorScheme.error)
                 }
             }
         }
         if (items.any { it.done }) {
             OutlinedButton(onClick = onClearCompleted, modifier = Modifier.fillMaxWidth()) {
-                Text("Очистить выполненные")
+                Text(stringResource(R.string.btn_todo_clear_done))
             }
         }
     }
@@ -615,8 +625,8 @@ private fun TodoSpecificSection(
 
 @Composable
 private fun PomodoroSpecificSection(config: WidgetConfig, onChange: (WidgetConfig) -> Unit) {
-    SectionCard(title = "[ ПОМОДОРО ]") {
-        FieldLabel("Работа (мин): ${config.pomodoroWorkMinutes}")
+    SectionCard(title = stringResource(R.string.section_pomodoro)) {
+        FieldLabel(stringResource(R.string.label_pomo_work, config.pomodoroWorkMinutes))
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -625,24 +635,24 @@ private fun PomodoroSpecificSection(config: WidgetConfig, onChange: (WidgetConfi
                 FilterChip(
                     selected = config.pomodoroWorkMinutes == mins,
                     onClick = { onChange(config.copy(pomodoroWorkMinutes = mins)) },
-                    label = { Text("${mins}м") }
+                    label = { Text(stringResource(R.string.unit_min_short, mins)) }
                 )
             }
         }
         Spacer(Modifier.height(8.dp))
-        FieldLabel("Перерыв (мин): ${config.pomodoroBreakMinutes}")
+        FieldLabel(stringResource(R.string.label_pomo_break, config.pomodoroBreakMinutes))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(5, 10, 15).forEach { mins ->
                 FilterChip(
                     selected = config.pomodoroBreakMinutes == mins,
                     onClick = { onChange(config.copy(pomodoroBreakMinutes = mins)) },
                     modifier = Modifier.weight(1f),
-                    label = { Text("${mins}м") }
+                    label = { Text(stringResource(R.string.unit_min_short, mins)) }
                 )
             }
         }
         Spacer(Modifier.height(8.dp))
-        FieldLabel("ASCII-шрифт цифр")
+        FieldLabel(stringResource(R.string.label_digit_font))
         DigitFontRow(config.digitFont) { onChange(config.copy(digitFont = it)) }
     }
 }
@@ -654,20 +664,19 @@ private fun MediaSpecificSection(
     hasAccess: Boolean,
     onOpenSettings: () -> Unit
 ) {
-    SectionCard(title = "[ МЕДИАПЛЕЕР CMUS ]") {
-        ToggleRow("ASCII-эквалайзер", config.mediaShowVisualizer) {
+    SectionCard(title = stringResource(R.string.section_media)) {
+        ToggleRow(stringResource(R.string.toggle_media_eq), config.mediaShowVisualizer) {
             onChange(config.copy(mediaShowVisualizer = it))
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            text = if (hasAccess) "✓ Доступ к текущим трекам включён"
-            else "⚠ Нужен доступ к уведомлениям, чтобы видеть название трека",
+            text = stringResource(if (hasAccess) R.string.media_access_ok else R.string.media_access_missing),
             style = MaterialTheme.typography.bodySmall,
             color = if (hasAccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
         )
         Spacer(Modifier.height(8.dp))
         OutlinedButton(onClick = onOpenSettings, modifier = Modifier.fillMaxWidth()) {
-            Text(if (hasAccess) "Настройки доступа к уведомлениям" else "Разрешить чтение треков")
+            Text(stringResource(if (hasAccess) R.string.btn_media_settings_open else R.string.btn_media_settings_grant))
         }
     }
 }
@@ -678,27 +687,28 @@ private fun FortuneSpecificSection(
     onChange: (WidgetConfig) -> Unit,
     onNextQuote: () -> Unit
 ) {
-    SectionCard(title = "[ FORTUNE | COWSAY ]") {
-        FieldLabel("ASCII-маскот")
+    val isRu = AppLanguageStore.isRussian(LocalContext.current)
+    SectionCard(title = stringResource(R.string.section_fortune)) {
+        FieldLabel(stringResource(R.string.label_mascot))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AsciiMascot.entries.forEach { mascot ->
                 FilterChip(
                     selected = config.fortuneMascot == mascot,
                     onClick = { onChange(config.copy(fortuneMascot = mascot)) },
                     modifier = Modifier.weight(1f),
-                    label = { Text(mascot.displayName, style = MaterialTheme.typography.labelMedium) }
+                    label = { Text(mascot.displayName(isRu), style = MaterialTheme.typography.labelMedium) }
                 )
             }
         }
         Spacer(Modifier.height(6.dp))
-        ToggleRow("Показывать свою заметку", config.fortuneCustomMode) {
+        ToggleRow(stringResource(R.string.toggle_fortune_custom), config.fortuneCustomMode) {
             onChange(config.copy(fortuneCustomMode = it))
         }
         if (config.fortuneCustomMode) {
             OutlinedTextField(
                 value = config.fortuneCustomNote,
                 onValueChange = { onChange(config.copy(fortuneCustomNote = it.take(140))) },
-                label = { Text("Текст заметки") },
+                label = { Text(stringResource(R.string.label_fortune_note)) },
                 minLines = 2,
                 maxLines = 4,
                 modifier = Modifier.fillMaxWidth()
@@ -706,7 +716,7 @@ private fun FortuneSpecificSection(
         } else {
             Spacer(Modifier.height(6.dp))
             OutlinedButton(onClick = onNextQuote, modifier = Modifier.fillMaxWidth()) {
-                Text("Следующая цитата")
+                Text(stringResource(R.string.btn_fortune_next))
             }
         }
     }
@@ -719,18 +729,18 @@ private fun PingSpecificSection(
     onRefreshNow: () -> Unit,
     isBusy: Boolean
 ) {
-    SectionCard(title = "[ PING-МОНИТОР ]") {
+    SectionCard(title = stringResource(R.string.section_ping)) {
         OutlinedTextField(
             value = config.pingHosts,
             onValueChange = { onChange(config.copy(pingHosts = it.take(180))) },
-            label = { Text("Хосты (через запятую, можно host:port)") },
+            label = { Text(stringResource(R.string.label_ping_hosts)) },
             minLines = 2,
             maxLines = 4,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(8.dp))
         Button(onClick = onRefreshNow, enabled = !isBusy, modifier = Modifier.fillMaxWidth()) {
-            Text(if (isBusy) "Проверка..." else "Проверить хосты сейчас")
+            Text(stringResource(if (isBusy) R.string.state_checking else R.string.btn_ping_now))
         }
     }
 }
@@ -742,23 +752,24 @@ private fun GithubSpecificSection(
     onRefreshNow: () -> Unit,
     isBusy: Boolean
 ) {
-    SectionCard(title = "[ GITHUB ГРАФ ]") {
+    SectionCard(title = stringResource(R.string.section_github)) {
         OutlinedTextField(
             value = config.githubUsername,
             onValueChange = { onChange(config.copy(githubUsername = it.take(39))) },
-            label = { Text("GitHub username") },
+            label = { Text(stringResource(R.string.label_github_user)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(8.dp))
         Button(onClick = onRefreshNow, enabled = !isBusy, modifier = Modifier.fillMaxWidth()) {
-            Text(if (isBusy) "Загрузка..." else "Загрузить граф коммитов")
+            Text(stringResource(if (isBusy) R.string.state_loading else R.string.btn_github_load))
         }
     }
 }
 
 @Composable
 private fun DigitFontRow(selected: AsciiDigitFont, onSelect: (AsciiDigitFont) -> Unit) {
+    val isRu = AppLanguageStore.isRussian(LocalContext.current)
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -767,7 +778,7 @@ private fun DigitFontRow(selected: AsciiDigitFont, onSelect: (AsciiDigitFont) ->
             FilterChip(
                 selected = font == selected,
                 onClick = { onSelect(font) },
-                label = { Text(font.displayName, style = MaterialTheme.typography.labelMedium) }
+                label = { Text(font.displayName(isRu), style = MaterialTheme.typography.labelMedium) }
             )
         }
     }
@@ -775,6 +786,7 @@ private fun DigitFontRow(selected: AsciiDigitFont, onSelect: (AsciiDigitFont) ->
 
 @Composable
 private fun BarStyleRow(selected: BarStyle, onSelect: (BarStyle) -> Unit) {
+    val isRu = AppLanguageStore.isRussian(LocalContext.current)
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -783,7 +795,7 @@ private fun BarStyleRow(selected: BarStyle, onSelect: (BarStyle) -> Unit) {
             FilterChip(
                 selected = style == selected,
                 onClick = { onSelect(style) },
-                label = { Text(style.displayName, style = MaterialTheme.typography.labelMedium) }
+                label = { Text(style.displayName(isRu), style = MaterialTheme.typography.labelMedium) }
             )
         }
     }

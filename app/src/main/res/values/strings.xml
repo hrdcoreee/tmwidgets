@@ -1,24 +1,143 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TMWidgets</string>
-    <string name="clock_widget_label">ASCII Часы</string>
-    <string name="clock_widget_desc">Терминальные часы с крупными ASCII-цифрами, датой и прогрессом дня</string>
-    <string name="sysmon_widget_label">Системный монитор</string>
-    <string name="sysmon_widget_desc">Монитор системы в стиле htop и neofetch: батарея, RAM, память, сеть</string>
-    <string name="calendar_widget_label">Календарь (cal)</string>
-    <string name="calendar_widget_desc">ASCII-календарь месяца с выделением сегодняшнего дня и обратным отсчётом</string>
-    <string name="weather_widget_label">Погода (wttr.in)</string>
-    <string name="weather_widget_desc">Погода в стиле wttr.in с ASCII-иконками и прогнозом</string>
-    <string name="todo_widget_label">Задачи (todo.txt)</string>
-    <string name="todo_widget_desc">Интерактивный список задач с отметкой и добавлением прямо с экрана</string>
-    <string name="pomodoro_widget_label">Помодоро таймер</string>
-    <string name="pomodoro_widget_desc">Таймер фокуса WORK/BREAK с ASCII-цифрами и кнопками управления</string>
-    <string name="media_widget_label">Медиаплеер (cmus)</string>
-    <string name="media_widget_desc">Текущий трек, ASCII-эквалайзер и управление воспроизведением</string>
+
+    <!-- Widget labels & descriptions -->
+    <string name="clock_widget_label">ASCII Clock</string>
+    <string name="clock_widget_desc">Terminal clock with large ASCII digits, date, and day progress</string>
+    <string name="sysmon_widget_label">System Monitor</string>
+    <string name="sysmon_widget_desc">htop / neofetch system monitor: battery, RAM, storage, network</string>
+    <string name="calendar_widget_label">Calendar (cal)</string>
+    <string name="calendar_widget_desc">ASCII monthly calendar with today highlight and event countdown</string>
+    <string name="weather_widget_label">Weather (wttr.in)</string>
+    <string name="weather_widget_desc">wttr.in style weather with ASCII icons and forecast</string>
+    <string name="todo_widget_label">Tasks (todo.txt)</string>
+    <string name="todo_widget_desc">Interactive task list with quick toggle and add buttons</string>
+    <string name="pomodoro_widget_label">Pomodoro Timer</string>
+    <string name="pomodoro_widget_desc">WORK/BREAK focus timer with ASCII digits and controls</string>
+    <string name="media_widget_label">Media Player (cmus)</string>
+    <string name="media_widget_desc">Now playing track, ASCII equalizer, and playback controls</string>
     <string name="fortune_widget_label">Fortune | Cowsay</string>
-    <string name="fortune_widget_desc">IT-цитаты или своя заметка с ASCII-коровкой, Tux или котом</string>
-    <string name="ping_widget_label">Ping-монитор</string>
-    <string name="ping_widget_desc">Проверка доступности и задержки серверов</string>
-    <string name="github_widget_label">GitHub граф</string>
-    <string name="github_widget_desc">Тепловая карта коммитов GitHub блоками ░▒▓█</string>
+    <string name="fortune_widget_desc">IT quotes or custom note with ASCII cow, Tux, or cat</string>
+    <string name="ping_widget_label">Ping Monitor</string>
+    <string name="ping_widget_desc">Host availability and TCP RTT latency monitor</string>
+    <string name="github_widget_label">GitHub Graph</string>
+    <string name="github_widget_desc">GitHub contribution heatmap using ░▒▓█ blocks</string>
+
+    <!-- Navigation & Main screen -->
+    <string name="tab_catalog">Widgets</string>
+    <string name="tab_active">Active</string>
+    <string name="tab_style">Style</string>
+    <string name="categories_title">Categories (%1$d widgets)</string>
+    <string name="badge_interactive">[interactive]</string>
+    <string name="btn_customize">Customize</string>
+    <string name="btn_add_home">Add</string>
+    <string name="btn_edit">Edit</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_back">Back</string>
+    <string name="btn_add">Add</string>
+    <string name="btn_delete">Delete</string>
+    <string name="btn_go_catalog">Browse catalog</string>
+    <string name="active_empty_subtitle">(empty) — no widgets placed on home screen yet</string>
+    <string name="pin_requested">Confirm adding \"%1$s\" on your home screen</string>
+    <string name="pin_failed">Could not request pinning widget</string>
+    <string name="pin_unsupported">Long-press home screen → Widgets → TMWidgets</string>
+    <string name="style_saved_default">Global style saved</string>
+    <string name="style_applied_count">Applied to all widgets (%1$d)</string>
+    <string name="btn_apply_all">Apply to all widgets</string>
+    <string name="btn_apply_all_count">Apply to all widgets (%1$d)</string>
+    <string name="config_default_suffix"> (default)</string>
+    <string name="preview_cd">Preview %1$s</string>
+
+    <!-- Language switcher -->
+    <string name="section_language">[ LANGUAGE ]</string>
+    <string name="lang_system">Auto</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ru">Русский</string>
+
+    <!-- Quick Todo Add -->
+    <string name="todo_quick_title">$ todo add</string>
+    <string name="todo_new_task">New task</string>
+
+    <!-- Config sections & fields -->
+    <string name="section_appearance">[ APPEARANCE ]</string>
+    <string name="section_global_style">[ GLOBAL STYLE ]</string>
+    <string name="section_clock">[ CLOCK &amp; DATE ]</string>
+    <string name="section_sysmon">[ SYSTEM MONITOR ]</string>
+    <string name="section_calendar">[ CALENDAR ]</string>
+    <string name="section_weather">[ WEATHER WTTR.IN ]</string>
+    <string name="section_todo">[ TODO.TXT LIST ]</string>
+    <string name="section_pomodoro">[ POMODORO ]</string>
+    <string name="section_media">[ MEDIA PLAYER CMUS ]</string>
+    <string name="section_fortune">[ FORTUNE | COWSAY ]</string>
+    <string name="section_ping">[ PING MONITOR ]</string>
+    <string name="section_github">[ GITHUB GRAPH ]</string>
+    <string name="section_tap_action">[ TAP ACTION ]</string>
+
+    <string name="label_theme">Color theme (12 presets)</string>
+    <string name="label_terminal_font">Terminal font</string>
+    <string name="label_border_style">Border style</string>
+    <string name="label_opacity">Background opacity</string>
+    <string name="label_font_scale">Text size</string>
+    <string name="label_digit_font">ASCII digit font</string>
+    <string name="label_bar_style">Bar style</string>
+    <string name="label_layout_mode">Layout mode</string>
+    <string name="label_custom_bg">Window background</string>
+    <string name="label_custom_primary">Primary text</string>
+    <string name="label_custom_accent">Accent</string>
+    <string name="label_custom_border">Border</string>
+    <string name="label_custom_userhost">Custom user@host / title</string>
+    <string name="label_custom_footer">Custom bottom footer</string>
+    <string name="label_custom_neofetch">Custom neofetch ASCII art (up to 7 lines)</string>
+
+    <string name="toggle_crt">CRT mode (retro screen)</string>
+    <string name="toggle_crt_scanlines">  Scanlines</string>
+    <string name="toggle_crt_glow">  Phosphor glow</string>
+    <string name="toggle_show_header">Window header</string>
+    <string name="toggle_24h">24-hour format</string>
+    <string name="toggle_day_progress">Day progress (ASCII bar)</string>
+    <string name="toggle_date_uptime">Date and uptime</string>
+    <string name="toggle_prompt_line">Prompt line user@host</string>
+    <string name="toggle_battery">Battery</string>
+    <string name="toggle_ram">Memory (RAM)</string>
+    <string name="toggle_storage">Storage (DSK)</string>
+    <string name="toggle_network">Network (Wi-Fi / CELL)</string>
+    <string name="toggle_uptime">System uptime</string>
+
+    <string name="toggle_cal_monday">Start week on Monday</string>
+    <string name="toggle_cal_ru_headers">Russian weekday headers</string>
+    <string name="label_countdown_event">Event (countdown)</string>
+    <string name="label_countdown_date">Event date (YYYY-MM-DD)</string>
+
+    <string name="label_weather_city">City (e.g. London, Moscow)</string>
+    <string name="toggle_weather_f">Fahrenheit (°F)</string>
+    <string name="btn_weather_refresh">Refresh weather now</string>
+    <string name="state_loading">Loading…</string>
+
+    <string name="toggle_todo_completed">Show completed tasks</string>
+    <string name="label_todo_max_rows">Max rows on widget: %1$d</string>
+    <string name="btn_todo_clear_done">Clear completed</string>
+
+    <string name="label_pomo_work">Work (min): %1$d</string>
+    <string name="label_pomo_break">Break (min): %1$d</string>
+    <string name="unit_min_short">%1$dm</string>
+
+    <string name="toggle_media_eq">ASCII equalizer</string>
+    <string name="media_access_ok">✓ Media notification access enabled</string>
+    <string name="media_access_missing">⚠ Notification access required to read current track</string>
+    <string name="btn_media_settings_open">Notification access settings</string>
+    <string name="btn_media_settings_grant">Allow media access</string>
+
+    <string name="label_mascot">ASCII mascot</string>
+    <string name="toggle_fortune_custom">Show custom note</string>
+    <string name="label_fortune_note">Note text</string>
+    <string name="btn_fortune_next">Next quote</string>
+
+    <string name="label_ping_hosts">Hosts (comma-separated, host:port supported)</string>
+    <string name="btn_ping_now">Ping hosts now</string>
+    <string name="state_checking">Checking…</string>
+
+    <string name="label_github_user">GitHub username</string>
+    <string name="btn_github_load">Load contribution graph</string>
 </resources>

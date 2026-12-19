@@ -18,8 +18,9 @@ import org.json.JSONObject
 
 class WidgetConfigStore(context: Context) {
 
+    private val appContext = context.applicationContext
     private val prefs: SharedPreferences =
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun getDefaultConfig(type: WidgetType): WidgetConfig {
         val raw = prefs.getString(defaultKey(type), null)
@@ -110,7 +111,7 @@ class WidgetConfigStore(context: Context) {
             terminalFont = TerminalFont.JETBRAINS_MONO,
             borderStyle = BorderStyle.ROUNDED,
             calendarMondayStart = true,
-            calendarRussianHeaders = true
+            calendarRussianHeaders = AppLanguageStore.isRussian(appContext)
         )
         WidgetType.WEATHER -> WidgetConfig(
             theme = TerminalTheme.CATPPUCCIN,

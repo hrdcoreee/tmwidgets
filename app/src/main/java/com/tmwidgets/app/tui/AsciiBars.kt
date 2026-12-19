@@ -35,6 +35,12 @@ enum class BarStyle(
         rightBracket = ']'
     );
 
+    fun displayName(isRussian: Boolean): String = if (isRussian) displayName else when (this) {
+        BLOCKS -> "Blocks [██░░]"
+        HASH -> "Hash [##..]"
+        EQUALS -> "Equals [==--]"
+    }
+
     companion object {
         fun fromId(id: String?): BarStyle =
             entries.firstOrNull { it.id == id } ?: BLOCKS

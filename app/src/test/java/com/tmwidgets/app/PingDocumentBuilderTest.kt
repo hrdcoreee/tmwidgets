@@ -26,5 +26,10 @@ class PingDocumentBuilderTest {
         assertTrue(text.contains("TIMEOUT"))
         assertTrue(text.contains("UP 2/3"))
         doc.lines.forEach { assertEquals(doc.columns, it.length) }
+
+        val emptyEn = PingDocumentBuilder.build(PingSnapshot(emptyList(), "14:20"), WidgetConfig(), 34, isRussian = false)
+        assertTrue(emptyEn.lines.joinToString("\n") { it.plainText }.contains("no hosts configured"))
+        val emptyRu = PingDocumentBuilder.build(PingSnapshot(emptyList(), "14:20"), WidgetConfig(), 34, isRussian = true)
+        assertTrue(emptyRu.lines.joinToString("\n") { it.plainText }.contains("нет хостов"))
     }
 }

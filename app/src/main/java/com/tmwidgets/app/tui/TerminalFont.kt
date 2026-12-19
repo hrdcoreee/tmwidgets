@@ -7,6 +7,9 @@ enum class TerminalFont(val id: String, val displayName: String) {
     IBM_PLEX_MONO(id = "ibm_plex_mono", displayName = "IBM Plex Mono"),
     VT323(id = "vt323", displayName = "VT323 Retro");
 
+    fun displayName(isRussian: Boolean): String =
+        if (this == SYSTEM && !isRussian) "System" else displayName
+
     companion object {
         fun fromId(id: String?): TerminalFont =
             entries.firstOrNull { it.id == id } ?: JETBRAINS_MONO

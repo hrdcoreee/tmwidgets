@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TMWidgets</string>
+
+    <!-- Widget labels & descriptions -->
+    <string name="clock_widget_label">ASCII Часы</string>
+    <string name="clock_widget_desc">Терминальные часы с крупными ASCII-цифрами, датой и прогрессом дня</string>
+    <string name="sysmon_widget_label">Системный монитор</string>
+    <string name="sysmon_widget_desc">Монитор системы в стиле htop и neofetch: батарея, RAM, память, сеть</string>
+    <string name="calendar_widget_label">Календарь (cal)</string>
+    <string name="calendar_widget_desc">ASCII-календарь месяца с выделением сегодняшнего дня и обратным отсчётом</string>
+    <string name="weather_widget_label">Погода (wttr.in)</string>
+    <string name="weather_widget_desc">Погода в стиле wttr.in с ASCII-иконками и прогнозом</string>
+    <string name="todo_widget_label">Задачи (todo.txt)</string>
+    <string name="todo_widget_desc">Интерактивный список задач с отметкой и добавлением прямо с экрана</string>
+    <string name="pomodoro_widget_label">Помодоро таймер</string>
+    <string name="pomodoro_widget_desc">Таймер фокуса WORK/BREAK с ASCII-цифрами и кнопками управления</string>
+    <string name="media_widget_label">Медиаплеер (cmus)</string>
+    <string name="media_widget_desc">Текущий трек, ASCII-эквалайзер и управление воспроизведением</string>
+    <string name="fortune_widget_label">Fortune | Cowsay</string>
+    <string name="fortune_widget_desc">IT-цитаты или своя заметка с ASCII-коровкой, Tux или котом</string>
+    <string name="ping_widget_label">Ping-монитор</string>
+    <string name="ping_widget_desc">Проверка доступности и задержки серверов</string>
+    <string name="github_widget_label">GitHub граф</string>
+    <string name="github_widget_desc">Тепловая карта коммитов GitHub блоками ░▒▓█</string>
+
+    <!-- Navigation & Main screen -->
+    <string name="tab_catalog">Виджеты</string>
+    <string name="tab_active">Активные</string>
+    <string name="tab_style">Стиль</string>
+    <string name="categories_title">Категории (%1$d виджетов)</string>
+    <string name="badge_interactive">[интерактивный]</string>
+    <string name="btn_customize">Настроить</string>
+    <string name="btn_add_home">На экран</string>
+    <string name="btn_edit">Изменить</string>
+    <string name="btn_save">Сохранить</string>
+    <string name="btn_cancel">Отмена</string>
+    <string name="btn_back">Назад</string>
+    <string name="btn_add">Добавить</string>
+    <string name="btn_delete">Удалить</string>
+    <string name="btn_go_catalog">Перейти в каталог</string>
+    <string name="active_empty_subtitle">(пусто) — на рабочем столе пока нет виджетов</string>
+    <string name="pin_requested">Подтвердите добавление «%1$s» на рабочем столе</string>
+    <string name="pin_failed">Не удалось запросить добавление виджета</string>
+    <string name="pin_unsupported">Удерживайте палец на рабочем столе → Виджеты → TMWidgets</string>
+    <string name="style_saved_default">Глобальный стиль сохранён</string>
+    <string name="style_applied_count">Применено ко всем виджетам (%1$d)</string>
+    <string name="btn_apply_all">Применить ко всем виджетам</string>
+    <string name="btn_apply_all_count">Применить ко всем виджетам (%1$d)</string>
+    <string name="config_default_suffix"> (по умолчанию)</string>
+    <string name="preview_cd">Превью %1$s</string>
+
+    <!-- Language switcher -->
+    <string name="section_language">[ ЯЗЫК / LANGUAGE ]</string>
+    <string name="lang_system">Авто</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ru">Русский</string>
+
+    <!-- Quick Todo Add -->
+    <string name="todo_quick_title">$ todo add</string>
+    <string name="todo_new_task">Новая задача</string>
+
+    <!-- Config sections & fields -->
+    <string name="section_appearance">[ ВНЕШНИЙ ВИД ]</string>
+    <string name="section_global_style">[ ЕДИНЫЙ СТИЛЬ ]</string>
+    <string name="section_clock">[ ЧАСЫ И ДАТА ]</string>
+    <string name="section_sysmon">[ СИСТЕМНЫЙ МОНИТОР ]</string>
+    <string name="section_calendar">[ КАЛЕНДАРЬ ]</string>
+    <string name="section_weather">[ ПОГОДА WTTR.IN ]</string>
+    <string name="section_todo">[ СПИСОК TODO.TXT ]</string>
+    <string name="section_pomodoro">[ ПОМОДОРО ]</string>
+    <string name="section_media">[ МЕДИАПЛЕЕР CMUS ]</string>
+    <string name="section_fortune">[ FORTUNE | COWSAY ]</string>
+    <string name="section_ping">[ PING-МОНИТОР ]</string>
+    <string name="section_github">[ GITHUB ГРАФ ]</string>
+    <string name="section_tap_action">[ ДЕЙСТВИЕ ПО НАЖАТИЮ ]</string>
+
+    <string name="label_theme">Цветовая тема (12 тем)</string>
+    <string name="label_terminal_font">Терминальный шрифт</string>
+    <string name="label_border_style">Стиль рамки</string>
+    <string name="label_opacity">Прозрачность фона</string>
+    <string name="label_font_scale">Размер текста</string>
+    <string name="label_digit_font">ASCII-шрифт цифр</string>
+    <string name="label_bar_style">Стиль шкал</string>
+    <string name="label_layout_mode">Режим отображения</string>
+    <string name="label_custom_bg">Фон окна</string>
+    <string name="label_custom_primary">Основной текст</string>
+    <string name="label_custom_accent">Акцент</string>
+    <string name="label_custom_border">Рамка</string>
+    <string name="label_custom_userhost">Свой user@host / заголовок</string>
+    <string name="label_custom_footer">Своя подпись внизу рамки</string>
+    <string name="label_custom_neofetch">Свой ASCII-арт для neofetch (до 7 строк)</string>
+
+    <string name="toggle_crt">Режим CRT (ретро-экран)</string>
+    <string name="toggle_crt_scanlines">  Сканлайны</string>
+    <string name="toggle_crt_glow">  Свечение фосфора</string>
+    <string name="toggle_show_header">Заголовок рамки</string>
+    <string name="toggle_24h">24-часовой формат</string>
+    <string name="toggle_day_progress">Прогресс дня (ASCII-бар)</string>
+    <string name="toggle_date_uptime">Дата и аптайм</string>
+    <string name="toggle_prompt_line">Командная строка user@host</string>
+    <string name="toggle_battery">Батарея</string>
+    <string name="toggle_ram">Оперативная память (RAM)</string>
+    <string name="toggle_storage">Хранилище (DSK)</string>
+    <string name="toggle_network">Сеть (Wi-Fi / CELL)</string>
+    <string name="toggle_uptime">Аптайм системы</string>
+
+    <string name="toggle_cal_monday">Неделя с понедельника</string>
+    <string name="toggle_cal_ru_headers">Названия на русском</string>
+    <string name="label_countdown_event">Событие (обратный отсчёт)</string>
+    <string name="label_countdown_date">Дата события (ГГГГ-ММ-ДД)</string>
+
+    <string name="label_weather_city">Город (например, Moscow, Kazan)</string>
+    <string name="toggle_weather_f">Градусы Фаренгейта (°F)</string>
+    <string name="btn_weather_refresh">Обновить погоду сейчас</string>
+    <string name="state_loading">Загрузка…</string>
+
+    <string name="toggle_todo_completed">Показывать выполненные</string>
+    <string name="label_todo_max_rows">Макс. строк на виджете: %1$d</string>
+    <string name="btn_todo_clear_done">Очистить выполненные</string>
+
+    <string name="label_pomo_work">Работа (мин): %1$d</string>
+    <string name="label_pomo_break">Перерыв (мин): %1$d</string>
+    <string name="unit_min_short">%1$dм</string>
+
+    <string name="toggle_media_eq">ASCII-эквалайзер</string>
+    <string name="media_access_ok">✓ Доступ к текущим трекам включён</string>
+    <string name="media_access_missing">⚠ Нужен доступ к уведомлениям, чтобы видеть название трека</string>
+    <string name="btn_media_settings_open">Настройки доступа к уведомлениям</string>
+    <string name="btn_media_settings_grant">Разрешить чтение треков</string>
+
+    <string name="label_mascot">ASCII-маскот</string>
+    <string name="toggle_fortune_custom">Показывать свою заметку</string>
+    <string name="label_fortune_note">Текст заметки</string>
+    <string name="btn_fortune_next">Следующая цитата</string>
+
+    <string name="label_ping_hosts">Хосты (через запятую, можно host:port)</string>
+    <string name="btn_ping_now">Проверить хосты сейчас</string>
+    <string name="state_checking">Проверка…</string>
+
+    <string name="label_github_user">GitHub username</string>
+    <string name="btn_github_load">Загрузить граф коммитов</string>
+</resources>

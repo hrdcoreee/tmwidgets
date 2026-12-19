@@ -8,7 +8,8 @@ object TodoDocumentBuilder {
     fun build(
         snapshot: TodoSnapshot,
         config: WidgetConfig,
-        targetColumns: Int = 38
+        targetColumns: Int = 38,
+        isRussian: Boolean = false
     ): TerminalDocument {
         val columns = targetColumns.coerceAtLeast(28)
         val box = TuiBoxBuilder(columns, config.borderStyle)
@@ -50,7 +51,8 @@ object TodoDocumentBuilder {
         val shown = visibleSource.take(maxItems)
 
         if (shown.isEmpty()) {
-            box.centeredRow("(список пуст — нажмите +)", TerminalColorRole.MUTED)
+            val emptyText = if (isRussian) "(список пуст — нажмите +)" else "(empty — tap +)"
+            box.centeredRow(emptyText, TerminalColorRole.MUTED)
         } else {
             var markedFirstPending = false
             for (item in shown) {
@@ -77,7 +79,8 @@ object TodoDocumentBuilder {
             }
             val hiddenCount = visibleSource.size - shown.size
             if (hiddenCount > 0) {
-                box.row(listOf(TerminalSpan("... +$hiddenCount ещё", TerminalColorRole.MUTED)))
+                val moreText = if (isRussian) "... +$hiddenCount ещё" else "... +$hiddenCount more"
+                box.row(listOf(TerminalSpan(moreText, TerminalColorRole.MUTED)))
             }
         }
 

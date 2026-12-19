@@ -8,7 +8,8 @@ object PingDocumentBuilder {
     fun build(
         snapshot: PingSnapshot,
         config: WidgetConfig,
-        targetColumns: Int = 38
+        targetColumns: Int = 38,
+        isRussian: Boolean = false
     ): TerminalDocument {
         val columns = targetColumns.coerceAtLeast(28)
         val box = TuiBoxBuilder(columns, config.borderStyle)
@@ -21,7 +22,10 @@ object PingDocumentBuilder {
         }
 
         if (snapshot.results.isEmpty()) {
-            box.centeredRow("нет хостов для проверки", TerminalColorRole.MUTED)
+            box.centeredRow(
+                if (isRussian) "нет хостов для проверки" else "no hosts configured",
+                TerminalColorRole.MUTED
+            )
         } else {
             for (res in snapshot.results.take(6)) {
                 val rtt = res.latencyMs
@@ -61,7 +65,7 @@ object PingDocumentBuilder {
             )
         }
 
-        val footer = config.customFooter.trim().ifBlank { "tap ↻" }
+        val footer = config.customFooter.trim().ifBlank { "tap: sync" }
         box.bottomBorder(footer = footer)
         return box.build()
     }

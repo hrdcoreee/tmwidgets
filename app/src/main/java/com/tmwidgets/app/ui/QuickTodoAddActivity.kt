@@ -1,5 +1,6 @@
 package com.tmwidgets.app.ui
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -30,12 +31,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.tmwidgets.app.R
+import com.tmwidgets.app.data.AppLanguageStore
 import com.tmwidgets.app.data.TodoStore
 import com.tmwidgets.app.ui.theme.TMWidgetsTheme
 import com.tmwidgets.app.widget.WidgetRendererHelper
 
 class QuickTodoAddActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguageStore.wrapContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,7 +72,7 @@ class QuickTodoAddActivity : ComponentActivity() {
                     ) {
                         Column(modifier = Modifier.padding(18.dp)) {
                             Text(
-                                text = "$ todo add",
+                                text = stringResource(R.string.todo_quick_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -72,7 +80,7 @@ class QuickTodoAddActivity : ComponentActivity() {
                             OutlinedTextField(
                                 value = text,
                                 onValueChange = { text = it },
-                                label = { Text("Новая задача") },
+                                label = { Text(stringResource(R.string.todo_new_task)) },
                                 singleLine = true,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -87,7 +95,7 @@ class QuickTodoAddActivity : ComponentActivity() {
                                     onClick = { finish() },
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("Отмена")
+                                    Text(stringResource(R.string.btn_cancel))
                                 }
                                 Button(
                                     onClick = {
@@ -99,7 +107,7 @@ class QuickTodoAddActivity : ComponentActivity() {
                                     },
                                     modifier = Modifier.weight(1f)
                                 ) {
-                                    Text("Добавить")
+                                    Text(stringResource(R.string.btn_add))
                                 }
                             }
                         }

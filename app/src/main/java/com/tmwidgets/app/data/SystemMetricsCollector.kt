@@ -19,15 +19,15 @@ import java.util.Locale
 
 object SystemMetricsCollector {
 
-    private val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.getDefault())
-    private val dayFormatter = DateTimeFormatter.ofPattern("EEE", Locale.getDefault())
-    private val hmFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
+    private val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.US)
+    private val hmFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
 
-    fun collectClockSnapshot(): ClockSnapshot {
+    fun collectClockSnapshot(locale: Locale = Locale.getDefault()): ClockSnapshot {
         val now = LocalDateTime.now()
         val minutesOfDay = now.hour * 60 + now.minute
         val dayProgress = ((minutesOfDay * 100) / 1440).coerceIn(0, 100)
-        val dayShort = now.format(dayFormatter).replace(".", "").trim().uppercase(Locale.getDefault())
+        val localDayFormatter = DateTimeFormatter.ofPattern("EEE", locale)
+        val dayShort = now.format(localDayFormatter).replace(".", "").trim().uppercase(locale)
         return ClockSnapshot(
             hour24 = now.hour,
             minute = now.minute,

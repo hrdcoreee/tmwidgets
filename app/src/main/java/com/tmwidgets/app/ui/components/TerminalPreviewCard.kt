@@ -23,8 +23,11 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.tmwidgets.app.R
+import com.tmwidgets.app.data.AppLanguageStore
 import com.tmwidgets.app.model.CalendarSnapshot
 import com.tmwidgets.app.model.ClockSnapshot
 import com.tmwidgets.app.model.FortuneSnapshot
@@ -50,8 +53,10 @@ import com.tmwidgets.app.tui.PingDocumentBuilder
 import com.tmwidgets.app.tui.PomodoroDocumentBuilder
 import com.tmwidgets.app.tui.SystemMonitorDocumentBuilder
 import com.tmwidgets.app.tui.TerminalDocument
+import com.tmwidgets.app.tui.TerminalGridSizer
 import com.tmwidgets.app.tui.TodoDocumentBuilder
 import com.tmwidgets.app.tui.WeatherDocumentBuilder
+import com.tmwidgets.app.widget.WidgetRegistry
 import kotlin.math.roundToInt
 
 data class WidgetPreviewData(
@@ -77,25 +82,33 @@ fun WidgetPreviewCard(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val isRussian = AppLanguageStore.isRussian(context)
     val widthPx = with(density) { 360.dp.toPx().roundToInt() }
     val heightPx = with(density) { height.toPx().roundToInt() }
     val cornerPx = with(density) { 14.dp.toPx() }
 
-    val bitmap = remember(widgetType, config, data, widthPx, heightPx) {
-        val doc: TerminalDocument = when (widgetType) {
-            WidgetType.CLOCK -> ClockDocumentBuilder.build(data.clock, config, targetColumns = 34)
-            WidgetType.SYSTEM_MONITOR -> SystemMonitorDocumentBuilder.build(data.system, config, targetColumns = 38)
-            WidgetType.CALENDAR -> CalendarDocumentBuilder.build(data.calendar, config, targetColumns = 34)
-            WidgetType.WEATHER -> WeatherDocumentBuilder.build(data.weather, config, targetColumns = 38)
-            WidgetType.TODO -> TodoDocumentBuilder.build(data.todo, config, targetColumns = 38)
-            WidgetType.POMODORO -> PomodoroDocumentBuilder.build(data.pomodoro, config, targetColumns = 34)
-            WidgetType.MEDIA -> MediaDocumentBuilder.build(data.media, config, targetColumns = 36)
-            WidgetType.FORTUNE -> FortuneDocumentBuilder.build(data.fortune, config, targetColumns = 38)
-            WidgetType.PING -> PingDocumentBuilder.build(data.ping, config, targetColumns = 36)
-            WidgetType.GITHUB -> GithubDocumentBuilder.build(data.github, config, targetColumns = 34)
-        }
+    val bitmap = remember(widgetType, config, data, widthPx, heightPx, isRussian) {
+        val spec = WidgetRegistry.specFor(widgetType)
         val palette = TerminalPaletteResolver.resolve(context, config)
         val (regularTf, boldTf) = TerminalFontLoader.load(context, config.terminalFont)
+        val ratio = TerminalBitmapRenderer.measureLineToCharRatio(regularTf)
+
+        val seedCols = spec.minCols.coerceAtLeast(34).coerceAtMost(spec.maxCols)
+        val pass1 = buildPreviewDoc(widgetType, config, data, seedCols, isRussian)
+        val idealCols = TerminalGridSizer.computeIdealColumns(
+            widthPx = widthPx,
+            heightPx = heightPx,
+            rowCount = pass1.lines.size,
+            lineToCharRatio = ratio,
+            minCols = spec.minCols,
+            maxCols = spec.maxCols
+        )
+        val doc = if (idealCols != pass1.columns) {
+            buildPreviewDoc(widgetType, config, data, idealCols, isRussian)
+        } else {
+            pass1
+        }
+
         TerminalBitmapRenderer.render(
             document = doc,
             options = TerminalRenderOptions(
@@ -117,7 +130,7 @@ fun WidgetPreviewCard(
     PreviewBackdrop(modifier = modifier.fillMaxWidth().height(height)) {
         Image(
             bitmap = bitmap.asImageBitmap(),
-            contentDescription = "Превью ${widgetType.displayName}",
+            contentDescription = stringResource(R.string.preview_cd, widgetType.displayName(isRussian)),
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .fillMaxSize()
@@ -131,19 +144,34 @@ fun ClockPreviewCard(
     snapshot: ClockSnapshot,
     config: WidgetConfig,
     modifier: Modifier = Modifier,
-    height: Dp = 176.dp,
-    targetColumns: Int = 34
+    height: Dp = 176.dp
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val isRussian = AppLanguageStore.isRussian(context)
     val widthPx = with(density) { 360.dp.toPx().roundToInt() }
     val heightPx = with(density) { height.toPx().roundToInt() }
     val cornerPx = with(density) { 14.dp.toPx() }
 
-    val bitmap = remember(snapshot, config, widthPx, heightPx, targetColumns) {
-        val doc = ClockDocumentBuilder.build(snapshot, config, targetColumns = targetColumns)
+    val bitmap = remember(snapshot, config, widthPx, heightPx) {
+        val spec = WidgetRegistry.specFor(WidgetType.CLOCK)
         val palette = TerminalPaletteResolver.resolve(context, config)
         val (regularTf, boldTf) = TerminalFontLoader.load(context, config.terminalFont)
+        val ratio = TerminalBitmapRenderer.measureLineToCharRatio(regularTf)
+        val pass1 = ClockDocumentBuilder.build(snapshot, config, targetColumns = 34)
+        val idealCols = TerminalGridSizer.computeIdealColumns(
+            widthPx = widthPx,
+            heightPx = heightPx,
+            rowCount = pass1.lines.size,
+            lineToCharRatio = ratio,
+            minCols = spec.minCols,
+            maxCols = spec.maxCols
+        )
+        val doc = if (idealCols != pass1.columns) {
+            ClockDocumentBuilder.build(snapshot, config, targetColumns = idealCols)
+        } else {
+            pass1
+        }
         TerminalBitmapRenderer.render(
             document = doc,
             options = TerminalRenderOptions(
@@ -165,13 +193,32 @@ fun ClockPreviewCard(
     PreviewBackdrop(modifier = modifier.fillMaxWidth().height(height)) {
         Image(
             bitmap = bitmap.asImageBitmap(),
-            contentDescription = "Превью виджета часов",
+            contentDescription = stringResource(R.string.preview_cd, WidgetType.CLOCK.displayName(isRussian)),
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(8.dp)
         )
     }
+}
+
+private fun buildPreviewDoc(
+    widgetType: WidgetType,
+    config: WidgetConfig,
+    data: WidgetPreviewData,
+    columns: Int,
+    isRussian: Boolean
+): TerminalDocument = when (widgetType) {
+    WidgetType.CLOCK -> ClockDocumentBuilder.build(data.clock, config, targetColumns = columns)
+    WidgetType.SYSTEM_MONITOR -> SystemMonitorDocumentBuilder.build(data.system, config, targetColumns = columns)
+    WidgetType.CALENDAR -> CalendarDocumentBuilder.build(data.calendar, config, targetColumns = columns)
+    WidgetType.WEATHER -> WeatherDocumentBuilder.build(data.weather, config, targetColumns = columns, isRussian = isRussian)
+    WidgetType.TODO -> TodoDocumentBuilder.build(data.todo, config, targetColumns = columns, isRussian = isRussian)
+    WidgetType.POMODORO -> PomodoroDocumentBuilder.build(data.pomodoro, config, targetColumns = columns)
+    WidgetType.MEDIA -> MediaDocumentBuilder.build(data.media, config, targetColumns = columns, isRussian = isRussian)
+    WidgetType.FORTUNE -> FortuneDocumentBuilder.build(data.fortune, config, targetColumns = columns)
+    WidgetType.PING -> PingDocumentBuilder.build(data.ping, config, targetColumns = columns, isRussian = isRussian)
+    WidgetType.GITHUB -> GithubDocumentBuilder.build(data.github, config, targetColumns = columns)
 }
 
 @Composable

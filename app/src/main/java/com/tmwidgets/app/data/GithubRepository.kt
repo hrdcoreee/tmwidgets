@@ -15,8 +15,8 @@ import java.util.Locale
 
 class GithubRepository(context: Context) {
 
-    private val prefs = context.applicationContext
-        .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val hmFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
 
     fun getCachedOrPlaceholder(username: String): GithubSnapshot {
@@ -93,7 +93,7 @@ class GithubRepository(context: Context) {
                 currentStreakDays = 0,
                 dailyLevels = emptyList(),
                 updatedAtHm = "--:--",
-                errorMessage = "не удалось загрузить"
+                errorMessage = if (AppLanguageStore.isRussian(appContext)) "не удалось загрузить" else "fetch failed"
             )
         }
     }

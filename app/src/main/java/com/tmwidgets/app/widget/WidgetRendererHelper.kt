@@ -5,11 +5,16 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.provider.AlarmClock
+import android.util.SizeF
 import android.widget.RemoteViews
+import androidx.core.os.BundleCompat
 import com.tmwidgets.app.R
+import com.tmwidgets.app.data.AppLanguageStore
 import com.tmwidgets.app.data.CalendarSnapshotCollector
 import com.tmwidgets.app.data.FortuneRepository
 import com.tmwidgets.app.data.GithubRepository
@@ -38,11 +43,13 @@ import com.tmwidgets.app.tui.PomodoroDocumentBuilder
 import com.tmwidgets.app.tui.ResolvedTerminalPalette
 import com.tmwidgets.app.tui.SystemMonitorDocumentBuilder
 import com.tmwidgets.app.tui.TerminalDocument
+import com.tmwidgets.app.tui.TerminalGridSizer
 import com.tmwidgets.app.tui.TodoDocumentBuilder
 import com.tmwidgets.app.tui.WeatherDocumentBuilder
 import com.tmwidgets.app.ui.MainActivity
 import com.tmwidgets.app.ui.QuickTodoAddActivity
 import com.tmwidgets.app.ui.WidgetConfigActivity
+import java.util.Locale
 import kotlin.math.roundToInt
 
 object WidgetRendererHelper {
@@ -54,21 +61,41 @@ object WidgetRendererHelper {
         updateWidget(context, appWidgetId, WidgetType.SYSTEM_MONITOR)
 
     fun updateWidget(context: Context, appWidgetId: Int, type: WidgetType) {
-        val manager = AppWidgetManager.getInstance(context)
-        val store = WidgetConfigStore(context)
+        val localizedContext = AppLanguageStore.wrapContext(context)
+        val locale = AppLanguageStore.resolveLocale(localizedContext)
+        val isRussian = locale.language.equals("ru", ignoreCase = true)
+
+        val manager = AppWidgetManager.getInstance(localizedContext)
+        val store = WidgetConfigStore(localizedContext)
         val config = store.getWidgetConfig(appWidgetId, type)
         val spec = WidgetRegistry.specFor(type)
         val options = manager.getAppWidgetOptions(appWidgetId)
-        val (widthDp, heightDp) = resolveBoundsDp(options, spec.defaultWidthDp, spec.defaultHeightDp)
-        val density = context.resources.displayMetrics.density
+        val (widthDp, heightDp) = resolveBoundsDp(localizedContext, options, spec.defaultWidthDp, spec.defaultHeightDp)
+        val density = localizedContext.resources.displayMetrics.density
         val controlsHeightDp = if (type.hasControlsBar) 36 else 0
         val widthPx = (widthDp * density).roundToInt()
-        val heightPx = ((heightDp - controlsHeightDp).coerceAtLeast(80) * density).roundToInt()
-        val targetCols = columnsForWidthDp(widthDp, spec.minCols, spec.maxCols)
+        val heightPx = ((heightDp - controlsHeightDp).coerceAtLeast(60) * density).roundToInt()
 
-        val document = buildDocument(context, appWidgetId, type, config, targetCols)
-        val palette = TerminalPaletteResolver.resolve(context, config)
-        val (regularTf, boldTf) = TerminalFontLoader.load(context, config.terminalFont)
+        val palette = TerminalPaletteResolver.resolve(localizedContext, config)
+        val (regularTf, boldTf) = TerminalFontLoader.load(localizedContext, config.terminalFont)
+        val lineToCharRatio = TerminalBitmapRenderer.measureLineToCharRatio(regularTf)
+
+        // 2-pass exact column solve so the terminal grid fills dense 5x6 / wide / tall launcher cells naturally
+        val seedCols = spec.minCols.coerceAtLeast(34).coerceAtMost(spec.maxCols)
+        val pass1Doc = buildDocument(localizedContext, appWidgetId, type, config, seedCols, locale, isRussian)
+        val idealCols = TerminalGridSizer.computeIdealColumns(
+            widthPx = widthPx,
+            heightPx = heightPx,
+            rowCount = pass1Doc.lines.size,
+            lineToCharRatio = lineToCharRatio,
+            minCols = spec.minCols,
+            maxCols = spec.maxCols
+        )
+        val document = if (idealCols != pass1Doc.columns) {
+            buildDocument(localizedContext, appWidgetId, type, config, idealCols, locale, isRussian)
+        } else {
+            pass1Doc
+        }
 
         val bitmap = TerminalBitmapRenderer.render(
             document = document,
@@ -88,15 +115,15 @@ object WidgetRendererHelper {
         )
 
         val layoutRes = if (type.hasControlsBar) R.layout.widget_terminal_controls else R.layout.widget_terminal
-        val views = RemoteViews(context.packageName, layoutRes)
+        val views = RemoteViews(localizedContext.packageName, layoutRes)
         views.setImageViewBitmap(R.id.widget_image, bitmap)
         views.setOnClickPendingIntent(
             R.id.widget_image,
-            buildTapIntent(context, appWidgetId, type, config)
+            buildTapIntent(localizedContext, appWidgetId, type, config)
         )
 
         if (type.hasControlsBar) {
-            bindControlsBar(context, views, appWidgetId, type, config, palette)
+            bindControlsBar(localizedContext, views, appWidgetId, type, config, palette, isRussian)
         }
 
         manager.updateAppWidget(appWidgetId, views)
@@ -107,10 +134,12 @@ object WidgetRendererHelper {
         appWidgetId: Int,
         type: WidgetType,
         config: WidgetConfig,
-        targetCols: Int
+        targetCols: Int,
+        locale: Locale,
+        isRussian: Boolean
     ): TerminalDocument = when (type) {
         WidgetType.CLOCK -> {
-            val snap = SystemMetricsCollector.collectClockSnapshot()
+            val snap = SystemMetricsCollector.collectClockSnapshot(locale)
             ClockDocumentBuilder.build(snap, config, targetCols)
         }
         WidgetType.SYSTEM_MONITOR -> {
@@ -123,11 +152,11 @@ object WidgetRendererHelper {
         }
         WidgetType.WEATHER -> {
             val snap = WeatherRepository(context).getCachedOrPlaceholder(config.weatherCity, config.weatherUseFahrenheit)
-            WeatherDocumentBuilder.build(snap, config, targetCols)
+            WeatherDocumentBuilder.build(snap, config, targetCols, isRussian = isRussian)
         }
         WidgetType.TODO -> {
             val snap = TodoStore(context).getSnapshot()
-            TodoDocumentBuilder.build(snap, config, targetCols)
+            TodoDocumentBuilder.build(snap, config, targetCols, isRussian = isRussian)
         }
         WidgetType.POMODORO -> {
             val snap = PomodoroEngine(context).getSnapshot(appWidgetId, config)
@@ -135,7 +164,7 @@ object WidgetRendererHelper {
         }
         WidgetType.MEDIA -> {
             val snap = MediaControlHelper.getSnapshot(context)
-            MediaDocumentBuilder.build(snap, config, targetCols)
+            MediaDocumentBuilder.build(snap, config, targetCols, isRussian = isRussian)
         }
         WidgetType.FORTUNE -> {
             val snap = FortuneRepository(context).getCurrentSnapshot(appWidgetId, config)
@@ -143,7 +172,7 @@ object WidgetRendererHelper {
         }
         WidgetType.PING -> {
             val snap = PingRepository(context).getCachedOrPlaceholder(config.pingHosts)
-            PingDocumentBuilder.build(snap, config, targetCols)
+            PingDocumentBuilder.build(snap, config, targetCols, isRussian = isRussian)
         }
         WidgetType.GITHUB -> {
             val snap = GithubRepository(context).getCachedOrPlaceholder(config.githubUsername)
@@ -157,7 +186,8 @@ object WidgetRendererHelper {
         appWidgetId: Int,
         type: WidgetType,
         config: WidgetConfig,
-        palette: ResolvedTerminalPalette
+        palette: ResolvedTerminalPalette,
+        isRussian: Boolean
     ) {
         val bgColor = Color.argb(
             ((config.backgroundOpacity.coerceIn(0.35f, 1f)) * 255f).roundToInt(),
@@ -174,9 +204,9 @@ object WidgetRendererHelper {
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         when (type) {
             WidgetType.TODO -> {
-                views.setTextViewText(R.id.btn_action_1, "[ ✓ DONE ]")
-                views.setTextViewText(R.id.btn_action_2, "[ + TASK ]")
-                views.setTextViewText(R.id.btn_action_3, "[ ⚙ EDIT ]")
+                views.setTextViewText(R.id.btn_action_1, "[ v DONE ]")
+                views.setTextViewText(R.id.btn_action_2, if (isRussian) "[ + ДЕЛО ]" else "[ + TASK ]")
+                views.setTextViewText(R.id.btn_action_3, "[ * EDIT ]")
                 views.setOnClickPendingIntent(
                     R.id.btn_action_1,
                     PendingIntent.getBroadcast(
@@ -215,10 +245,10 @@ object WidgetRendererHelper {
             }
             WidgetType.POMODORO -> {
                 val snap = PomodoroEngine(context).getSnapshot(appWidgetId, config)
-                val playLabel = if (snap.runState == PomodoroRunState.RUNNING) "[ ⏸ PAUSE ]" else "[ ▶ START ]"
+                val playLabel = if (snap.runState == PomodoroRunState.RUNNING) "[ || PAUSE ]" else "[ > START ]"
                 views.setTextViewText(R.id.btn_action_1, playLabel)
-                views.setTextViewText(R.id.btn_action_2, "[ ↻ RESET ]")
-                views.setTextViewText(R.id.btn_action_3, "[ ⇄ MODE ]")
+                views.setTextViewText(R.id.btn_action_2, "[ RESET ]")
+                views.setTextViewText(R.id.btn_action_3, "[ MODE ]")
                 views.setTextColor(R.id.btn_action_1, palette.prompt)
 
                 views.setOnClickPendingIntent(
@@ -236,10 +266,10 @@ object WidgetRendererHelper {
             }
             WidgetType.MEDIA -> {
                 val snap = MediaControlHelper.getSnapshot(context)
-                val playLabel = if (snap.isPlaying) "[ ⏸ PAUSE ]" else "[ ▶ PLAY ]"
-                views.setTextViewText(R.id.btn_action_1, "[ ◄◄ PREV ]")
+                val playLabel = if (snap.isPlaying) "[ || PAUSE ]" else "[ > PLAY ]"
+                views.setTextViewText(R.id.btn_action_1, "[ << PREV ]")
                 views.setTextViewText(R.id.btn_action_2, playLabel)
-                views.setTextViewText(R.id.btn_action_3, "[ NEXT ►► ]")
+                views.setTextViewText(R.id.btn_action_3, "[ NEXT >> ]")
                 views.setTextColor(R.id.btn_action_2, palette.prompt)
 
                 views.setOnClickPendingIntent(
@@ -323,17 +353,47 @@ object WidgetRendererHelper {
         }
     }
 
-    private fun resolveBoundsDp(options: Bundle?, defaultW: Int, defaultH: Int): Pair<Int, Int> {
-        val minW = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
-        val minH = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
-        val widthDp = if (minW > 50) minW else defaultW
-        val heightDp = if (minH > 40) minH else defaultH
-        return widthDp to heightDp
-    }
+    private fun resolveBoundsDp(
+        context: Context,
+        options: Bundle?,
+        defaultW: Int,
+        defaultH: Int
+    ): Pair<Int, Int> {
+        if (options == null) return defaultW to defaultH
+        val isPortrait = context.resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
 
-    private fun columnsForWidthDp(widthDp: Int, minCols: Int, maxCols: Int): Int {
-        val estimated = (widthDp / 7.8f).roundToInt()
-        return estimated.coerceIn(minCols, maxCols)
+        // Android 12+ exact per-orientation sizes reported by launcher (fixes 5x6 / 5x7 distortion)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val sizes = BundleCompat.getParcelableArrayList(
+                options,
+                AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                SizeF::class.java
+            )
+            if (!sizes.isNullOrEmpty()) {
+                val chosen = if (isPortrait) {
+                    sizes.minByOrNull { it.width }
+                } else {
+                    sizes.maxByOrNull { it.width }
+                }
+                if (chosen != null && chosen.width > 40f && chosen.height > 30f) {
+                    return chosen.width.roundToInt().coerceIn(100, 600) to
+                        chosen.height.roundToInt().coerceIn(60, 600)
+                }
+            }
+        }
+
+        // Legacy fallback: portrait uses (MIN_WIDTH, MAX_HEIGHT); landscape uses (MAX_WIDTH, MIN_HEIGHT)
+        val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+        val maxW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0)
+        val minH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
+        val maxH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+
+        val rawW = if (isPortrait) minW else (if (maxW > 40) maxW else minW)
+        val rawH = if (isPortrait) (if (maxH > 30) maxH else minH) else minH
+
+        val widthDp = (if (rawW > 40) rawW else defaultW).coerceIn(100, 600)
+        val heightDp = (if (rawH > 30) rawH else defaultH).coerceIn(60, 600)
+        return widthDp to heightDp
     }
 
     private fun buildTapIntent(

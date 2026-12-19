@@ -18,8 +18,8 @@ import kotlin.math.roundToInt
 
 class WeatherRepository(context: Context) {
 
-    private val prefs = context.applicationContext
-        .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val hmFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
 
     fun getCachedOrPlaceholder(city: String, useFahrenheit: Boolean): WeatherSnapshot {
@@ -112,14 +112,15 @@ class WeatherRepository(context: Context) {
                     humidityPercent = 0,
                     condition = WeatherCondition.CLOUDY,
                     updatedAtHm = "--:--",
-                    errorMessage = "не удалось загрузить"
+                    errorMessage = if (AppLanguageStore.isRussian(appContext)) "не удалось загрузить" else "fetch failed"
                 )
             }
         }
 
     private fun geocodeCity(city: String): Triple<Double, Double, String> {
         val encoded = URLEncoder.encode(city, "UTF-8")
-        val url = "https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=1&language=ru&format=json"
+        val lang = if (AppLanguageStore.isRussian(appContext)) "ru" else "en"
+        val url = "https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=1&language=$lang&format=json"
         val json = JSONObject(httpGet(url))
         val results = json.optJSONArray("results")
         if (results == null || results.length() == 0) {

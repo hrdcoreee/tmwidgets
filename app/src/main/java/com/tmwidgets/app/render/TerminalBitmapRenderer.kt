@@ -56,6 +56,17 @@ object TerminalBitmapRenderer {
         cornerRadiusPx = cornerRadiusPx
     )
 
+    fun measureLineToCharRatio(regularTypeface: Typeface): Float {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = regularTypeface
+            textSize = 100f
+        }
+        val refCharW = paint.measureText("M").coerceAtLeast(1f)
+        val fm = paint.fontMetrics
+        val refLineH = (fm.descent - fm.ascent) * LINE_SPACING_FACTOR
+        return (refLineH / refCharW).coerceIn(1.2f, 2.8f)
+    }
+
     fun render(
         document: TerminalDocument,
         options: TerminalRenderOptions,
@@ -79,13 +90,13 @@ object TerminalBitmapRenderer {
             )
             style = Paint.Style.FILL
         }
-        val radius = cornerRadiusPx.coerceAtMost(min(safeW, safeH) / 6f)
-        val bgRect = RectF(0f, 0f, safeW.toFloat(), safeH.toFloat())
-        canvas.drawRoundRect(bgRect, radius, radius, bgPaint)
+
+        val defaultRadius = cornerRadiusPx.coerceAtMost(min(safeW, safeH) / 6f)
+        val bgRect: RectF
 
         if (document.lines.isNotEmpty() && document.columns > 0) {
-            val padX = (safeW * 0.035f).coerceIn(8f, 28f)
-            val padY = (safeH * 0.05f).coerceIn(8f, 28f)
+            val padX = (safeW * 0.025f).coerceIn(6f, 20f)
+            val padY = (safeH * 0.035f).coerceIn(6f, 20f)
             val availW = (safeW - padX * 2f).coerceAtLeast(10f)
             val availH = (safeH - padY * 2f).coerceAtLeast(10f)
 
@@ -113,6 +124,19 @@ object TerminalBitmapRenderer {
 
             val startX = (safeW - totalGridW) / 2f
             val startY = (safeH - totalGridH) / 2f
+
+            // Hug the rendered TUI grid snugly so dense/odd launcher grids never show dead background slabs
+            val winPadX = (cellWidth * 0.75f).coerceIn(8f, 20f)
+            val winPadY = (lineHeight * 0.35f).coerceIn(8f, 18f)
+            bgRect = RectF(
+                (startX - winPadX).coerceAtLeast(0f),
+                (startY - winPadY).coerceAtLeast(0f),
+                (startX + totalGridW + winPadX).coerceAtMost(safeW.toFloat()),
+                (startY + totalGridH + winPadY).coerceAtMost(safeH.toFloat())
+            )
+            val radius = defaultRadius.coerceAtMost(min(bgRect.width(), bgRect.height()) / 6f)
+            canvas.drawRoundRect(bgRect, radius, radius, bgPaint)
+
             val baseOffsetFromTop = -fm.ascent + (lineHeight - glyphHeight) / 2f
             val glowRadius = (finalSize * 0.24f).coerceIn(2f, 8f)
 
@@ -173,10 +197,16 @@ object TerminalBitmapRenderer {
                 }
             }
             paint.clearShadowLayer()
-        }
 
-        if (options.crtEnabled) {
-            applyCrtOverlay(canvas, bgRect, radius, safeW, safeH, palette, options.crtScanlines)
+            if (options.crtEnabled) {
+                applyCrtOverlay(canvas, bgRect, radius, palette, options.crtScanlines)
+            }
+        } else {
+            bgRect = RectF(0f, 0f, safeW.toFloat(), safeH.toFloat())
+            canvas.drawRoundRect(bgRect, defaultRadius, defaultRadius, bgPaint)
+            if (options.crtEnabled) {
+                applyCrtOverlay(canvas, bgRect, defaultRadius, palette, options.crtScanlines)
+            }
         }
 
         return bitmap
@@ -186,8 +216,6 @@ object TerminalBitmapRenderer {
         canvas: Canvas,
         bgRect: RectF,
         radius: Float,
-        width: Int,
-        height: Int,
         palette: ResolvedTerminalPalette,
         scanlines: Boolean
     ) {
@@ -203,16 +231,16 @@ object TerminalBitmapRenderer {
                 strokeWidth = 1.5f
                 style = Paint.Style.STROKE
             }
-            var y = 0f
-            while (y < height) {
-                canvas.drawLine(0f, y, width.toFloat(), y, scanPaint)
+            var y = bgRect.top
+            while (y < bgRect.bottom) {
+                canvas.drawLine(bgRect.left, y, bgRect.right, y, scanPaint)
                 y += 4f
             }
         }
 
-        val cx = width / 2f
-        val cy = height / 2f
-        val vignetteRadius = max(width, height) * 0.72f
+        val cx = bgRect.centerX()
+        val cy = bgRect.centerY()
+        val vignetteRadius = max(bgRect.width(), bgRect.height()) * 0.72f
         val vignettePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = RadialGradient(
                 cx,
@@ -235,7 +263,12 @@ object TerminalBitmapRenderer {
             style = Paint.Style.STROKE
             strokeWidth = 3f
         }
-        canvas.drawRoundRect(RectF(1.5f, 1.5f, width - 1.5f, height - 1.5f), radius, radius, bezelPaint)
+        canvas.drawRoundRect(
+            RectF(bgRect.left + 1.5f, bgRect.top + 1.5f, bgRect.right - 1.5f, bgRect.bottom - 1.5f),
+            radius,
+            radius,
+            bezelPaint
+        )
         canvas.restore()
     }
 
@@ -333,7 +366,7 @@ object TerminalBitmapRenderer {
         val prevStyle = paint.style
         val prevStroke = paint.strokeWidth
         val prevCap = paint.strokeCap
-        val stroke = (min(w, h) * 0.13f).coerceIn(1.2f, 4.5f)
+        val stroke = (min(w, h) * 0.16f).coerceIn(2.0f, 5.0f)
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = stroke
         paint.strokeCap = Paint.Cap.SQUARE

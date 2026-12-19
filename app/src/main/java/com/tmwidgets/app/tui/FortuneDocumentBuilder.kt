@@ -70,7 +70,7 @@ object FortuneDocumentBuilder {
             )
         }
 
-        val footer = config.customFooter.trim().ifBlank { "tap ↻" }
+        val footer = config.customFooter.trim().ifBlank { "tap: next" }
         box.bottomBorder(footer = footer)
         return box.build()
     }

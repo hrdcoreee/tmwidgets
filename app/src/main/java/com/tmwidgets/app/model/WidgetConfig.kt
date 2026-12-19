@@ -7,9 +7,11 @@ import com.tmwidgets.app.tui.CustomPaletteColors
 import com.tmwidgets.app.tui.TerminalFont
 import com.tmwidgets.app.tui.TerminalTheme
 
-enum class SystemLayoutMode(val id: String, val displayName: String) {
-    HTOP(id = "htop", displayName = "htop (шкалы)"),
-    NEOFETCH(id = "neofetch", displayName = "neofetch (инфо + лого)");
+enum class SystemLayoutMode(val id: String, val displayName: String, val displayNameEn: String) {
+    HTOP(id = "htop", displayName = "htop (шкалы)", displayNameEn = "htop (bars)"),
+    NEOFETCH(id = "neofetch", displayName = "neofetch (инфо + лого)", displayNameEn = "neofetch (info + logo)");
+
+    fun displayName(isRussian: Boolean): String = if (isRussian) displayName else displayNameEn
 
     companion object {
         fun fromId(id: String?): SystemLayoutMode =
@@ -17,10 +19,12 @@ enum class SystemLayoutMode(val id: String, val displayName: String) {
     }
 }
 
-enum class TapAction(val id: String, val displayName: String) {
-    REFRESH(id = "refresh", displayName = "Обновить виджет"),
-    OPEN_APP(id = "open_app", displayName = "Открыть настройки"),
-    OPEN_CLOCK(id = "open_clock", displayName = "Открыть часы");
+enum class TapAction(val id: String, val displayName: String, val displayNameEn: String) {
+    REFRESH(id = "refresh", displayName = "Обновить виджет", displayNameEn = "Refresh widget"),
+    OPEN_APP(id = "open_app", displayName = "Открыть настройки", displayNameEn = "Open settings"),
+    OPEN_CLOCK(id = "open_clock", displayName = "Открыть часы", displayNameEn = "Open clock");
+
+    fun displayName(isRussian: Boolean): String = if (isRussian) displayName else displayNameEn
 
     companion object {
         fun fromId(id: String?): TapAction =
@@ -28,10 +32,12 @@ enum class TapAction(val id: String, val displayName: String) {
     }
 }
 
-enum class FontScalePreset(val id: String, val displayName: String, val factor: Float) {
-    SMALL(id = "small", displayName = "Мелкий", factor = 0.85f),
-    NORMAL(id = "normal", displayName = "Обычный", factor = 1.0f),
-    LARGE(id = "large", displayName = "Крупный", factor = 1.15f);
+enum class FontScalePreset(val id: String, val displayName: String, val displayNameEn: String, val factor: Float) {
+    SMALL(id = "small", displayName = "Мелкий", displayNameEn = "Small", factor = 0.85f),
+    NORMAL(id = "normal", displayName = "Обычный", displayNameEn = "Normal", factor = 1.0f),
+    LARGE(id = "large", displayName = "Крупный", displayNameEn = "Large", factor = 1.15f);
+
+    fun displayName(isRussian: Boolean): String = if (isRussian) displayName else displayNameEn
 
     companion object {
         fun fromId(id: String?): FontScalePreset =
@@ -39,10 +45,12 @@ enum class FontScalePreset(val id: String, val displayName: String, val factor: 
     }
 }
 
-enum class AsciiMascot(val id: String, val displayName: String) {
-    COW(id = "cow", displayName = "Коровка"),
-    TUX(id = "tux", displayName = "Tux"),
-    CAT(id = "cat", displayName = "Кот");
+enum class AsciiMascot(val id: String, val displayName: String, val displayNameEn: String) {
+    COW(id = "cow", displayName = "Коровка", displayNameEn = "Cow"),
+    TUX(id = "tux", displayName = "Tux", displayNameEn = "Tux"),
+    CAT(id = "cat", displayName = "Кот", displayNameEn = "Cat");
+
+    fun displayName(isRussian: Boolean): String = if (isRussian) displayName else displayNameEn
 
     companion object {
         fun fromId(id: String?): AsciiMascot =
@@ -50,14 +58,16 @@ enum class AsciiMascot(val id: String, val displayName: String) {
     }
 }
 
-enum class WeatherCondition(val labelRu: String) {
-    CLEAR("Ясно"),
-    PARTLY_CLOUDY("Облачно с проясн."),
-    CLOUDY("Пасмурно"),
-    FOG("Туман"),
-    RAIN("Дождь"),
-    SNOW("Снег"),
-    STORM("Гроза")
+enum class WeatherCondition(val labelRu: String, val labelEn: String) {
+    CLEAR("Ясно", "Clear"),
+    PARTLY_CLOUDY("Облачно с проясн.", "Partly cloudy"),
+    CLOUDY("Пасмурно", "Overcast"),
+    FOG("Туман", "Fog"),
+    RAIN("Дождь", "Rain"),
+    SNOW("Снег", "Snow"),
+    STORM("Гроза", "Thunderstorm");
+
+    fun label(isRussian: Boolean): String = if (isRussian) labelRu else labelEn
 }
 
 enum class PomodoroPhase(val label: String) {

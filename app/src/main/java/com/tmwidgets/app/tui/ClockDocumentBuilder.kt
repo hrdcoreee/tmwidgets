@@ -52,11 +52,9 @@ object ClockDocumentBuilder {
             )
         }
 
-        box.blankRow()
         for (artLine in asciiRows) {
             box.centeredRow(artLine, TerminalColorRole.ACCENT, bold = true)
         }
-        box.blankRow()
 
         if (config.showDateAndUptime) {
             val left = listOf(

@@ -15,15 +15,16 @@ object MediaDocumentBuilder {
         snapshot: MediaSnapshot,
         config: WidgetConfig,
         targetColumns: Int = 36,
-        eqFrameIndex: Int = 0
+        eqFrameIndex: Int = 0,
+        isRussian: Boolean = false
     ): TerminalDocument {
         val columns = targetColumns.coerceAtLeast(28)
         val box = TuiBoxBuilder(columns, config.borderStyle)
         val headerTitle = config.customUserHost.trim().ifBlank { "cmus" }
         val stateTag = when {
-            snapshot.isPlaying -> "▶ PLAY"
-            snapshot.title.isNotBlank() -> "⏸ PAUSE"
-            else -> "■ IDLE"
+            snapshot.isPlaying -> "> PLAY"
+            snapshot.title.isNotBlank() -> "|| PAUSE"
+            else -> "[] IDLE"
         }
 
         if (config.showHeader) {
@@ -33,13 +34,17 @@ object MediaDocumentBuilder {
         }
 
         if (!snapshot.hasNotificationAccess && snapshot.title.isBlank()) {
-            box.centeredRow("нет доступа к трекам", TerminalColorRole.WARNING, bold = true)
-            box.centeredRow("включите в настройках", TerminalColorRole.MUTED)
-            box.centeredRow("уведомлений Android", TerminalColorRole.MUTED)
+            if (isRussian) {
+                box.centeredRow("нет доступа к трекам", TerminalColorRole.WARNING, bold = true)
+                box.centeredRow("включите в настройках", TerminalColorRole.MUTED)
+                box.centeredRow("уведомлений Android", TerminalColorRole.MUTED)
+            } else {
+                box.centeredRow("no media access", TerminalColorRole.WARNING, bold = true)
+                box.centeredRow("enable in Android", TerminalColorRole.MUTED)
+                box.centeredRow("notification settings", TerminalColorRole.MUTED)
+            }
         } else if (snapshot.title.isBlank()) {
-            box.blankRow()
-            box.centeredRow("ничего не играет", TerminalColorRole.MUTED)
-            box.blankRow()
+            box.centeredRow(if (isRussian) "ничего не играет" else "nothing playing", TerminalColorRole.MUTED)
         } else {
             box.row(listOf(TerminalSpan(snapshot.title, TerminalColorRole.HIGHLIGHT, bold = true)))
             if (snapshot.artist.isNotBlank()) {

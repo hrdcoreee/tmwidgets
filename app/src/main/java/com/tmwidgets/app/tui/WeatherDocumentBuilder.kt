@@ -54,7 +54,7 @@ object WeatherDocumentBuilder {
             "     .-.     ",
             "    (   ).   ",
             "   (___(__)  ",
-            "   ⚡ ' ⚡ '   ",
+            "   / ' / '   ",
             "   '   '     "
         )
     }
@@ -71,7 +71,8 @@ object WeatherDocumentBuilder {
     fun build(
         snapshot: WeatherSnapshot,
         config: WidgetConfig,
-        targetColumns: Int = 38
+        targetColumns: Int = 38,
+        isRussian: Boolean = false
     ): TerminalDocument {
         val columns = targetColumns.coerceAtLeast(30)
         val box = TuiBoxBuilder(columns, config.borderStyle)
@@ -87,7 +88,7 @@ object WeatherDocumentBuilder {
         if (!snapshot.errorMessage.isNullOrBlank()) {
             box.blankRow()
             box.centeredRow(snapshot.errorMessage, TerminalColorRole.DANGER, bold = true)
-            box.centeredRow("tap ↻ to retry", TerminalColorRole.MUTED)
+            box.centeredRow("tap to retry", TerminalColorRole.MUTED)
             box.blankRow()
             box.bottomBorder(footer = config.customFooter.trim().ifBlank { "wttr" })
             return box.build()
@@ -99,7 +100,7 @@ object WeatherDocumentBuilder {
         val infoRows = listOf(
             listOf(
                 TerminalSpan("$tempPrefix${snapshot.tempDisplay}${snapshot.unitSymbol}", TerminalColorRole.HIGHLIGHT, bold = true),
-                TerminalSpan("  ${snapshot.condition.labelRu}", TerminalColorRole.PRIMARY)
+                TerminalSpan("  ${snapshot.condition.label(isRussian)}", TerminalColorRole.PRIMARY)
             ),
             listOf(
                 TerminalSpan("feels ", TerminalColorRole.MUTED),

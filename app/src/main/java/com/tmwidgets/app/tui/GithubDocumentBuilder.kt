@@ -25,14 +25,14 @@ object GithubDocumentBuilder {
         if (!snapshot.errorMessage.isNullOrBlank()) {
             box.blankRow()
             box.centeredRow(snapshot.errorMessage, TerminalColorRole.DANGER, bold = true)
-            box.centeredRow("tap ↻ to retry", TerminalColorRole.MUTED)
+            box.centeredRow("tap to retry", TerminalColorRole.MUTED)
             box.blankRow()
             box.bottomBorder(footer = config.customFooter.trim().ifBlank { "github" })
             return box.build()
         }
 
         // Determine how many week columns fit cleanly in innerWidth
-        val weeksToShow = box.innerWidth.coerceIn(14, 28)
+        val weeksToShow = box.innerWidth.coerceIn(14, 48)
         val neededDays = weeksToShow * 7
         val levels = snapshot.dailyLevels
         val paddedLevels = if (levels.size >= neededDays) {
