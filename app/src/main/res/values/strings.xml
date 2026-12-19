@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TMWidgets</string>
+    <string name="clock_widget_label">ASCII Часы</string>
+    <string name="clock_widget_desc">Терминальные часы с крупными ASCII-цифрами, датой и прогрессом дня</string>
+    <string name="sysmon_widget_label">Системный монитор</string>
+    <string name="sysmon_widget_desc">Монитор системы в стиле htop и neofetch: батарея, RAM, память, сеть</string>
+    <string name="calendar_widget_label">Календарь (cal)</string>
+    <string name="calendar_widget_desc">ASCII-календарь месяца с выделением сегодняшнего дня и обратным отсчётом</string>
+    <string name="weather_widget_label">Погода (wttr.in)</string>
+    <string name="weather_widget_desc">Погода в стиле wttr.in с ASCII-иконками и прогнозом</string>
+    <string name="todo_widget_label">Задачи (todo.txt)</string>
+    <string name="todo_widget_desc">Интерактивный список задач с отметкой и добавлением прямо с экрана</string>
+    <string name="pomodoro_widget_label">Помодоро таймер</string>
+    <string name="pomodoro_widget_desc">Таймер фокуса WORK/BREAK с ASCII-цифрами и кнопками управления</string>
+    <string name="media_widget_label">Медиаплеер (cmus)</string>
+    <string name="media_widget_desc">Текущий трек, ASCII-эквалайзер и управление воспроизведением</string>
+    <string name="fortune_widget_label">Fortune | Cowsay</string>
+    <string name="fortune_widget_desc">IT-цитаты или своя заметка с ASCII-коровкой, Tux или котом</string>
+    <string name="ping_widget_label">Ping-монитор</string>
+    <string name="ping_widget_desc">Проверка доступности и задержки серверов</string>
+    <string name="github_widget_label">GitHub граф</string>
+    <string name="github_widget_desc">Тепловая карта коммитов GitHub блоками ░▒▓█</string>
+</resources>
