@@ -140,4 +140,10 @@
 
     <string name="label_github_user">GitHub username</string>
     <string name="btn_github_load">Загрузить граф коммитов</string>
+
+    <!-- About & Links -->
+    <string name="section_about">[ О ПРИЛОЖЕНИИ ]</string>
+    <string name="about_author">Автор: hrdcoreee</string>
+    <string name="about_license">Лицензия: GNU GPL v2.0</string>
+    <string name="btn_open_github">GitHub</string>
 </resources>
